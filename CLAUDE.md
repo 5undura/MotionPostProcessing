@@ -7,7 +7,14 @@ AI & Machine Learning 2026-2, 11주차 PPT 71~72쪽. 파이널 프로젝트(→ 
 2. **코드 수정**: `p1_2_post_processing.py`를 고쳐 **나만의 후처리 방법**을 구현한다. 어디를 왜 고쳤는지 설명한다.
 3. **결과 평가**: 원본과 개선된 모션을 비교한다. 개선됐는지, 남은 한계는 무엇인지 논의한다.
 
-**제출물**: 수정한 .py / 전·후 비교 시각화(이미지 또는 영상) / 짧은 보고서(문제·방법·결과)
+### 공식 과제 문구 (Assignment 02, 2026-11-20 확인)
+- **Submission**: Python code (GitHub 권장) + **PPT report, 최대 4장** (템플릿 `report/template.pptx`의 2~5쪽)
+- Data Acquisition: **파이널 프로젝트용 영상**에서 3D 모션 추출
+- Problem Identification: 시각화하고 문제 찾기
+- Post-processing: **제공된 후처리 방법을 내 데이터에 적용** (필수)
+- Results & Analysis: 후처리 전·후 비교 (필수 = raw vs 제공 코드)
+- Bonus: 추가 후처리(예: smoothing) 구현 / Unity 등으로 시각화 개선
+→ 내 파이프라인(postprocess.py)과 단계별 실험은 **보너스**, 본문 필수는 raw vs provided.
 **마감**: 과제 공지 후 2주 (정확한 날짜 확인 후 여기 적기)
 
 ## 보고서 원칙 (교수님 강조, 2026-11-19)
@@ -82,8 +89,13 @@ MediaPipe world 좌표는 '엉덩이 중심이 원점'이라 바닥 개념이 �
 - [x] 평가(evaluate.py) + Viser 비교(viser_compare.py)
 - [x] 가짜 데이터 검증 (results/synthetic_jump): 점프 높이 정답 20.3/25.5cm → 제공 코드 0.9/3.7cm, 내 방법 20.2/25.0cm.
       엉덩이 높이 오차(공중) 15.4cm → 1.5cm, 떨림 59 → 12 m/s², 기울기 4° → 3.9° 추정
-- [ ] 실제 점프 영상으로 확인 (촬영 예정)
-- [ ] 보고서
+- [x] 단계별 실험(ablation.py): A0 raw → A1 provided → A2~A6 한 단계씩 추가, 각 단계가 자기 지표만 개선함을 확인
+- [x] PPT 초안(make_ppt.py → report/Assignment_3D_motiondata.pptx), 지금은 가짜 데이터 기준
+- [ ] 파이널 프로젝트 영상 촬영 → extract.py → 같은 스크립트로 PPT 재생성
+- [ ] (보너스) Unity 캐릭터 영상
+
+### 보고서 다시 만들기 (실제 영상이 생기면 <이름>만 바꿔서)
+`postprocess.py → evaluate.py → ablation.py <이름> → report_figs.py <이름> → make_ppt.py <이름>`
 
 ### 높이 복원 방법 변경 기록
 - 1차: 공중 프레임을 '이륙 직전/착지 직후 프레임 + 화면 엉덩이 변화'로 이어 붙임 → 점프 높이 30% 과소추정
