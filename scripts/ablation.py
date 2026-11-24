@@ -8,13 +8,19 @@
   A1  provided       제공 코드 p1_2 (프레임마다 발끝을 y=0, 0 아래 clamp)      ← 과제 필수: raw vs provided
   A2  + gap/heel     빈 프레임 보간 + 뒤꿈치까지 기준 + clamp 제거             (나머지 단계는 끔)
   A3  + smooth       떨림 제거 (Butterworth 6Hz, 앞뒤 2번)
-  A4  + bones        뼈 길이 고정
-  A5  + level        기울기 보정
-  A6  + flight       발 접촉 기반 체공 높이 복원 (= 최종)
+  A4  + outlier      튀는 값 제거 (Hampel, 7프레임). 파이프라인 안에서는 필터 '앞'에서 실행되지만,
+                     표에서는 필터를 켠 다음 줄에 넣음 → 필터 없이 비교하면 떨림에 묻혀 효과가 안 보임
+  A5  + bones        뼈 길이 고정
+  A6  + level        기울기 보정
+  A7  + footlock     디딘 발 고정 (발목 수평 위치 고정 + 무릎 IK)
+  A8  + flight       발 접촉 기반 체공 높이 복원 (= 최종)
 → 각 줄은 바로 윗줄과 '한 단계만' 다르다.
 
 지표 (정답 truth가 있으면 오차까지)
   jitter_ms2        관절 가속도 평균 (떨림)                      ↓
+  spike_ms2         관절 가속도 상위 0.1% 값 (튀는 값이 있으면 커짐)  ↓
+  spike_err_cm      (정답 있을 때) 튄 관절 앞뒤 3프레임의 위치 오차 (필터가 튄 값을 번지게 한 정도) ↓
+  slide_cms         발이 바닥에 닿아 있는 동안 뒤꿈치·발끝의 수평 속도 평균 (발 미끄러짐) ↓
   bone_cv_pct       팔다리 뼈 길이 변동계수                       ↓
   clamp_pct         0 아래로 내려가 잘린(또는 잘려야 할) 발 관절 값 비율 ↓
   tilt_deg          서 있을 때 '발→엉덩이' 방향이 +y에서 기운 각도 ↓
@@ -37,13 +43,34 @@ import numpy as np
 import postprocess as pp
 
 ROOT = pp.ROOT
-STEPS = [  # (이름, smooth, bones, level, flight)
-    ("A2 +gap/heel", False, False, False, False),
-    ("A3 +smooth", True, False, False, False),
-    ("A4 +bones", True, True, False, False),
-    ("A5 +level", True, True, True, False),
-    ("A6 +flight", True, True, True, True),
-]
+STEP_KEYS = ["smooth", "outlier", "bones", "level", "footlock", "flight"]
+STEPS = [("A2 +gap/heel", set())]          # 한 줄씩 내려갈 때마다 단계 하나씩 추가
+for i, k in enumerate(STEP_KEYS):
+    STEPS.append((f"A{i + 3} +{k}", set(STEP_KEYS[:i + 1])))
+FINAL = STEPS[-1][0]
+
+
+def pipeline(raw, img, fps, on):
+    """postprocess.process 와 같은 순서. on: 켤 단계 이름들"""
+    seq, img_s = raw.copy(), img.copy()
+    if "outlier" in on:
+        seq, _ = pp.hampel(seq, floor=0.01)
+        img_s, _ = pp.hampel(img_s, floor=2.0)
+    if "smooth" in on:
+        seq, img_s = pp.smooth(seq, fps), pp.smooth(img_s, fps)
+    if "bones" in on:
+        seq = pp.fix_bones(seq)
+    c, gpx, lpx = pp.detect_contact(img_s)
+    if "level" in on:
+        seq, _ = pp.level(seq, c)
+    if "footlock" in on:
+        seq, _ = pp.foot_lock(seq, pp.foot_contact_each(img_s, gpx, lpx), fps)
+    if "flight" in on:
+        out, _, _ = pp.height(seq, img_s, c, fps, gpx)
+    else:
+        out = seq.copy()
+        out[:, :, 1] -= out[:, pp.FOOT, 1].min(1)[:, None]
+    return out
 
 
 def hip_y(seq):
@@ -57,9 +84,21 @@ def tilt_deg(seq, standing):
     return float(np.degrees(np.arccos(up[1] / np.linalg.norm(up))))
 
 
-def metrics(seq, fps, standing, flights, truth, flight_mask, floor=True):
+def foot_slide(seq, feet_c, fps):
+    """닿아 있는 발(뒤꿈치·발끝)의 수평 속도 평균 [cm/s]. 정답에서는 0 (디딘 발은 안 움직임)"""
+    v = []
+    for side, (_, _, _, (heel, toe)) in enumerate(pp.LEGS):
+        m = feet_c[1:, side] & feet_c[:-1, side]
+        d = np.diff(seq[:, [heel, toe]][:, :, [0, 2]], axis=0) * fps
+        v.append(np.linalg.norm(d, axis=2)[m].ravel())
+    return float(np.concatenate(v).mean() * 100)
+
+
+def metrics(seq, fps, standing, flights, truth, flight_mask, feet_c, floor=True, near_spike=None):
     bl = pp.bone_lengths(seq)
-    m = dict(jitter_ms2=float(np.linalg.norm(np.diff(seq, 2, axis=0) * fps ** 2, axis=2).mean()),
+    acc = np.linalg.norm(np.diff(seq, 2, axis=0) * fps ** 2, axis=2)
+    m = dict(jitter_ms2=float(acc.mean()), spike_ms2=float(np.percentile(acc, 99.9)),
+             slide_cms=foot_slide(seq, feet_c, fps),
              bone_cv_pct=float((bl.std(0) / bl.mean(0)).mean() * 100),
              tilt_deg=tilt_deg(seq, standing))
     if floor:
@@ -72,6 +111,9 @@ def metrics(seq, fps, standing, flights, truth, flight_mask, floor=True):
         m["hip_rmse_cm"] = float(np.sqrt(np.mean(err ** 2)) * 100)
         m["hip_rmse_flight_cm"] = float(np.sqrt(np.mean(err[flight_mask] ** 2)) * 100)
         m["joint_err_cm"] = float(np.linalg.norm(seq - truth, axis=2).mean() * 100)
+    if truth is not None and near_spike is not None:
+        rel = lambda s_: s_ - s_[:, [23, 24]].mean(1, keepdims=True)      # 몸 높이 차이는 빼고 자세만 비교
+        m["spike_err_cm"] = float(np.linalg.norm(rel(seq) - rel(truth), axis=2)[near_spike].mean() * 100)
     return {k: (round(v, 2) if isinstance(v, float) else [round(x, 1) for x in v]) for k, v in m.items()}
 
 
@@ -83,9 +125,18 @@ def run(name):
     t, raw, img, _ = pp.fill_gaps(frames, world, z["image"])
     truth_p = ROOT / "data" / "synthetic" / f"{name}_truth.npy"
     truth = np.load(truth_p)[t] if truth_p.exists() else None
+    spike_p = ROOT / "data" / "synthetic" / f"{name}_spikes.npy"
+    near = None
+    if spike_p.exists():
+        sp = np.load(spike_p)[t]
+        near = np.zeros_like(sp)
+        for d in range(-3, 4):
+            near |= np.roll(sp, d, 0)
 
     # 비교 기준이 되는 접촉/체공 구간은 최종 설정(A6)에서 한 번 정해 모든 단계에 똑같이 적용 (공정 비교)
-    contact, ground_px, _ = pp.detect_contact(pp.smooth(img, fps))
+    img_ref = pp.smooth(img, fps)
+    contact, ground_px, leg_px = pp.detect_contact(img_ref)
+    feet_c = pp.foot_contact_each(img_ref, ground_px, leg_px)
     flights = pp.runs_of(~contact)
     standing = contact & (pp.leg_straightness(raw) > 0.95)
 
@@ -94,27 +145,15 @@ def run(name):
     idx = np.searchsorted(frames, t, side="right") - 1
     prof_t = prof[np.clip(idx, 0, len(prof) - 1)]
 
-    rows = {"A0 raw": metrics(raw, fps, standing, flights, None, ~contact, floor=False),
-            "A1 provided": metrics(prof_t, fps, standing, flights, truth, ~contact)}
+    rows = {"A0 raw": metrics(raw, fps, standing, flights, None, ~contact, feet_c, floor=False),
+            "A1 provided": metrics(prof_t, fps, standing, flights, truth, ~contact, feet_c, near_spike=near)}
     # provided의 clamp_pct는 '잘리기 전' 기준으로 다시 계산 (자른 뒤엔 0 아래가 없으므로)
     before_clamp = world[:, :, 1] - np.minimum(world[:, 31, 1], world[:, 32, 1])[:, None]
     rows["A1 provided"]["clamp_pct"] = round(float((before_clamp[:, pp.FOOT] < -0.005).mean() * 100), 2)
     seqs = {"A1 provided": prof_t}
-    for label, sm, bo, lv, fl in STEPS:
-        seq, img_s = raw.copy(), img.copy()
-        if sm:
-            seq, img_s = pp.smooth(seq, fps), pp.smooth(img_s, fps)
-        if bo:
-            seq = pp.fix_bones(seq)
-        c, gpx, _ = pp.detect_contact(img_s)
-        if lv:
-            seq, _ = pp.level(seq, c)
-        if fl:
-            out, _, _ = pp.height(seq, img_s, c, fps, gpx)
-        else:
-            out = seq.copy()
-            out[:, :, 1] -= out[:, pp.FOOT, 1].min(1)[:, None]
-        rows[label] = metrics(out, fps, standing, flights, truth, ~contact)
+    for label, on in STEPS:
+        out = pipeline(raw, img, fps, on)
+        rows[label] = metrics(out, fps, standing, flights, truth, ~contact, feet_c, near_spike=near)
         seqs[label] = out
 
     res = dict(fps=fps, flights_s=[round((e - s + 2) / fps, 3) for s, e in flights],
@@ -133,7 +172,7 @@ def run(name):
 
 
 def write_md(res, path):
-    keys = [k for k in ("jitter_ms2", "bone_cv_pct", "clamp_pct", "tilt_deg", "hip_rmse_cm",
+    keys = [k for k in ("jitter_ms2", "spike_ms2", "spike_err_cm", "slide_cms", "bone_cv_pct", "clamp_pct", "tilt_deg", "hip_rmse_cm",
                         "hip_rmse_flight_cm", "joint_err_cm", "jump_cm") if any(k in r for r in res["rows"].values())]
     lines = ["| step | " + " | ".join(keys) + " |", "|---" * (len(keys) + 1) + "|"]
     for name, r in res["rows"].items():
@@ -148,13 +187,17 @@ def write_md(res, path):
 
 def plot(res, path):
     rows = res["rows"]
-    panels = [("jitter_ms2", "Jitter [m/s²]"), ("bone_cv_pct", "Bone length CV [%]"),
-              ("tilt_deg", "Standing tilt [°]")]
+    spike_panel = ("spike_err_cm", "Error around spikes [cm]") if "spike_err_cm" in rows["A1 provided"] \
+        else ("spike_ms2", "Spikes: top-0.1% accel. [m/s²]")
+    panels = [("jitter_ms2", "Jitter [m/s²]"), spike_panel,
+              ("bone_cv_pct", "Bone length CV [%]"), ("tilt_deg", "Standing tilt [°]"),
+              ("slide_cms", "Foot sliding [cm/s]")]
     if "hip_rmse_flight_cm" in rows["A1 provided"]:
         panels.append(("hip_rmse_flight_cm", "Hip error in air [cm]"))
     else:
         panels.append(("clamp_pct", "Foot below floor [%]"))
-    fig, axs = plt.subplots(1, len(panels), figsize=(3.3 * len(panels), 3.4))
+    fig, axs = plt.subplots(2, 3, figsize=(11, 6))
+    axs = axs.ravel()
     for ax, (k, title) in zip(axs, panels):
         names = [n for n in rows if k in rows[n]]
         vals = [rows[n][k] for n in names]
@@ -166,7 +209,8 @@ def plot(res, path):
         ax.set_xticklabels([n.split()[0] for n in names], fontsize=8)
         ax.set_title(title, fontsize=10)
         ax.spines[["top", "right"]].set_visible(False)
-    fig.text(0.5, 0.01, "A0 raw · A1 provided · A2 +gap/heel/no-clamp · A3 +smooth · A4 +bones · A5 +level · A6 +flight",
+    fig.text(0.5, 0.01, "A0 raw · A1 provided · A2 +gap/heel/no-clamp · A3 +smooth · A4 +outlier · A5 +bones · "
+             "A6 +level · A7 +footlock · A8 +flight",
              ha="center", fontsize=8, color="#555")
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     fig.savefig(path, dpi=150)
@@ -180,8 +224,9 @@ def plot_hip(t, seqs, truth, flights, path):
     if truth is not None:
         ax.plot(t, hip_y(truth), color="#1a7f37", lw=3, alpha=0.5, label="ground truth")
     ax.plot(t, hip_y(seqs["A1 provided"]), color="#d1242f", lw=1.3, label="A1 provided")
-    ax.plot(t, hip_y(seqs["A5 +level"]), color="#8250df", lw=1.3, ls="--", label="A5 (before flight step)")
-    ax.plot(t, hip_y(seqs["A6 +flight"]), color="#0969da", lw=1.8, label="A6 final")
+    before = STEPS[-2][0]
+    ax.plot(t, hip_y(seqs[before]), color="#8250df", lw=1.3, ls="--", label=f"{before.split()[0]} (before flight step)")
+    ax.plot(t, hip_y(seqs[FINAL]), color="#0969da", lw=1.8, label=f"{FINAL.split()[0]} final")
     ax.set_xlabel("time [s]"); ax.set_ylabel("hip height [m]")
     ax.set_title("Hip height above floor (orange = feet off the ground)")
     ax.legend(fontsize=8, loc="lower right", ncol=2)
