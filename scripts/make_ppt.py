@@ -111,7 +111,7 @@ def main(name):
     if synthetic:
         data_line = [("데이터  ", {"bold": True, "color": BLUE}),
                      (f"스쿼트 + 점프 2회, {dur:.1f}초 @ {info['fps']:.0f}fps. 정답을 아는 가짜 데이터에 MediaPipe 같은 오차"
-                      f"(떨림, 뼈 길이 ±3%, 카메라 기울기 4°, 빈 프레임 {info['filled_frames']}개)를 넣음. "
+                      f"(떨림, 튀는 값, 뼈 길이 ±3%, 다리의 느린 흔들림, 카메라 기울기 4°, 빈 프레임 {info['filled_frames']}개)를 넣음. "
                       "파이널 프로젝트 영상도 같은 스크립트로 그대로 처리.", {})]
     else:
         data_line = [("데이터  ", {"bold": True, "color": BLUE}),
@@ -124,16 +124,17 @@ def main(name):
     raw = M["raw"]
     rows = [["#", "찾은 문제", "원인", "raw에서 측정한 값"],
             ["P1", "바닥 없음, 점프 높이 사라짐", "world 좌표는 엉덩이가 항상 원점", "모든 프레임 엉덩이 y = 0"],
-            ["P2", "떨림(jitter)", "프레임마다 따로 추정", f"관절 가속도 {raw['jitter_ms2']:.1f} m/s²"],
+            ["P2", "떨림, 가끔 튀는 값", "프레임마다 따로 추정, 가끔 관절을 놓침", f"관절 가속도 {raw['jitter_ms2']:.1f} m/s²"],
             ["P3", "뼈 길이가 계속 변함", "3D 깊이 추정 오차", f"뼈 길이 변동계수 {raw['bone_cv_pct']:.1f}%"],
             ["P4", "몸이 기울어짐", "카메라가 수평이 아님", f"서 있을 때 {R['A0 raw']['tilt_deg']:.1f}°"],
-            ["P5", "빈 프레임 누락", "제공 코드가 빈 프레임을 건너뜀", f"{info['filled_frames']}프레임 → 시간이 건너뜀"]]
-    table(s2, 0.5, 5.25, 12.33, rows, [0.5, 3.4, 4.6, 3.83], size=11, row_h=0.31)
+            ["P5", "빈 프레임 누락", "제공 코드가 빈 프레임을 건너뜀", f"{info['filled_frames']}프레임 → 시간이 건너뜀"],
+            ["P6", "디딘 발이 미끄러짐", "발 위치가 프레임마다 조금씩 흔들림", f"닿은 발 수평 속도 {R['A0 raw']['slide_cms']:.0f} cm/s"]]
+    table(s2, 0.5, 5.25, 12.33, rows, [0.5, 3.4, 4.6, 3.83], size=10, row_h=0.28)
 
     # ---------- 3쪽: 후처리 방법
     box(s3, 0.5, 1.45, 5.0, 5.65, TINT)
     text(s3, 0.75, 1.65, 4.6, 0.4, [[("필수: 제공된 후처리 방법", {"bold": True, "color": BLUE, "size": 17})]])
-    text(s3, 0.75, 2.05, 4.6, 0.3, ["p1_2_post_processing.py"], size=11, color=MUTED)
+    text(s3, 0.75, 2.05, 4.6, 0.3, ["p1_2_post_processing.py (수정 없이 그대로 불러와 실행)"], size=11, color=MUTED)
     code = box(s3, 0.75, 2.45, 4.5, 1.05, WHITE)
     text(s3, 0.9, 2.55, 4.3, 1.1, [
         "foot_y = min(y[31], y[32])  # 발끝", "y = y - foot_y  # 매 프레임", "y = max(y, 0)   # 0 아래 자르기"],
@@ -143,32 +144,34 @@ def main(name):
         [("+ ", {"bold": True, "color": GREEN}), ("발이 땅에 닿아 있을 땐 정확 (스쿼트로 내려가는 것도 맞게 표현)", {})],
         [("− ", {"bold": True, "color": RED}), ("공중에서도 몸을 바닥으로 끌어내림 → 점프가 사라짐 (P1)", {})],
         [("− ", {"bold": True, "color": RED}), ("발끝만 기준: 뒤꿈치가 0 아래로 → 잘려서 발 모양이 찌그러짐", {})],
-        [("− ", {"bold": True, "color": RED}), ("떨림·뼈 길이·기울기·빈 프레임은 그대로 (P2–P5)", {})]],
+        [("− ", {"bold": True, "color": RED}), ("떨림·튀는 값·뼈 길이·기울기·빈 프레임·발 미끄러짐은 그대로 (P2–P6)", {})]],
         size=14)
 
     text(s3, 5.9, 1.5, 6.9, 0.4, [[("보너스: 직접 만든 후처리  ", {"bold": True, "color": BLUE, "size": 17}),
                                    ("scripts/postprocess.py", {"color": MUTED, "size": 11})]])
     steps = [("빈 프레임 보간", "건너뛰지 않고 앞뒤 프레임으로 선형 보간", "P5"),
-             ("떨림 제거", "Butterworth 6Hz 저역통과 필터를 앞→뒤, 뒤→앞으로 (시간 지연 없음)", "P2"),
-             ("뼈 길이 고정", "뼈마다 영상 전체의 중앙값 길이로 맞추고 방향은 유지", "P3"),
-             ("기울기 보정", "서 있을 때 '발 → 엉덩이' 방향이 정확히 위(+y)가 되게 회전", "P4"),
-             ("발 접촉 기반 높이", "화면에서 발이 바닥 높이면 '닿음' → 가장 낮은 뒤꿈치/발끝 = 0 (자르기 없음). "
-              "공중이면 화면에서 잰 엉덩이 높이(px × m/px) 사용", "P1")]
+             ("튀는 값 제거", "앞뒤 7프레임 중앙값에서 너무 먼 값은 중앙값으로 (Hampel)", "P2"),
+             ("떨림 제거", "Butterworth 6Hz 필터를 앞→뒤, 뒤→앞 (시간 지연 없음)", "P2"),
+             ("뼈 길이 고정", "뼈마다 영상 전체 중앙값 길이로, 방향은 유지", "P3"),
+             ("기울기 보정", "서 있을 때 '발 → 엉덩이'가 정확히 위(+y)가 되게 회전", "P4"),
+             ("디딘 발 고정", "닿아서 멈춘 발은 제자리에 고정, 무릎은 IK로 다시 계산", "P6"),
+             ("발 접촉 기반 높이", "닿음: 최저 발 관절 = 0 (자르기 없음) / 공중: 화면에서 잰 높이", "P1")]
     for i, (title, desc, fix) in enumerate(steps):
-        y = 2.05 + i * 0.93
-        c = box(s3, 5.9, y + 0.08, 0.5, 0.5, BLUE, MSO_SHAPE.OVAL)
+        y = 1.98 + i * 0.66
+        c = box(s3, 5.9, y + 0.07, 0.42, 0.42, BLUE, MSO_SHAPE.OVAL)
         tf = c.text_frame
         tf.paragraphs[0].alignment = PP_ALIGN.CENTER
         r = tf.paragraphs[0].add_run(); r.text = str(i + 1)
-        r.font.size, r.font.bold, r.font.color.rgb = Pt(16), True, WHITE
-        text(s3, 6.6, y, 5.4, 0.85, [[(title, {"bold": True, "size": 14})], desc], size=12)
-        tag = box(s3, 12.15, y + 0.12, 0.65, 0.38, REDTINT)
+        r.font.size, r.font.bold, r.font.color.rgb = Pt(13), True, WHITE
+        text(s3, 6.5, y, 5.5, 0.62, [[(title, {"bold": True, "size": 13})], desc], size=11)
+        tag = box(s3, 12.15, y + 0.1, 0.65, 0.36, REDTINT)
         tf = tag.text_frame
         tf.paragraphs[0].alignment = PP_ALIGN.CENTER
         r = tf.paragraphs[0].add_run(); r.text = fix
-        r.font.size, r.font.bold, r.font.color.rgb = Pt(12), True, RED
-    text(s3, 5.9, 6.75, 6.9, 0.35, ["모든 단계는 --no-smooth, --no-bones 등으로 끌 수 있음 → 한 단계씩 바꾸는 실험 (5쪽)"],
-         size=11, color=MUTED)
+        r.font.size, r.font.bold, r.font.color.rgb = Pt(11), True, RED
+    text(s3, 5.9, 6.7, 6.9, 0.5, [
+        "참고한 구조: 보간·Butterworth 6Hz·뼈 길이 고정 = FreeMoCap/Pose2Sim 표준, 튀는 값 = Pose2Sim, 발 접촉 = WHAM·PhysCap",
+        "모든 단계는 --no-outlier, --no-footlock 등으로 끌 수 있음 → 한 단계씩 바꾸는 실험 (5쪽)"], size=10, color=MUTED)
 
     # ---------- 4쪽: 필수 비교 raw vs provided
     P = R["A1 provided"]   # 5쪽 표와 같은 숫자를 쓰도록 ablation.json에서
@@ -204,33 +207,37 @@ def main(name):
     for sh in s5.shapes:
         if sh.has_text_frame and sh.text_frame.text.strip() == "Results & Evaluation":
             sh.text_frame.paragraphs[0].runs[0].text = "Results & Evaluation: 한 단계씩 바꾸기"
-    order = ["A0 raw", "A1 provided", "A2 +gap/heel", "A3 +smooth", "A4 +bones", "A5 +level", "A6 +flight"]
-    change = {"A0 raw": "MediaPipe 원본", "A1 provided": "제공 코드 p1_2", "A2 +gap/heel": "+ 보간, 뒤꿈치 기준, 자르기 없음",
-              "A3 +smooth": "+ 떨림 제거", "A4 +bones": "+ 뼈 길이 고정", "A5 +level": "+ 기울기 보정",
-              "A6 +flight": "+ 발 접촉 기반 높이"}
-    err_col = "hip_rmse_flight_cm" if synthetic else "clamp_pct"
-    head = ["단계", "바꾼 것 (윗줄 대비)", "떨림 [m/s²]", "뼈 길이 변동 [%]", "바닥 아래 [%]", "기울기 [°]",
-            "공중 엉덩이 오차 [cm]" if synthetic else "—", f"점프 [cm] ({ref_word} {'/'.join(f'{v:g}' for v in truth_j)})"]
+    order = list(R.keys())
+    change = {"A0 raw": "MediaPipe 원본", "A1 provided": "제공 코드 p1_2", "A2 +gap/heel": "+ 보간, 뒤꿈치, 자르기 없음",
+              "A3 +smooth": "+ 떨림 제거", "A4 +outlier": "+ 튀는 값 제거", "A5 +bones": "+ 뼈 길이 고정",
+              "A6 +level": "+ 기울기 보정", "A7 +footlock": "+ 디딘 발 고정", "A8 +flight": "+ 발 접촉 기반 높이"}
+    spike_col, spike_head = ("spike_err_cm", "튄 값 주변 오차 [cm]") if synthetic else ("spike_ms2", "가속도 상위 0.1%")
+    head = ["단계", "바꾼 것 (윗줄 대비)", "떨림 [m/s²]", spike_head, "발 미끄러짐 [cm/s]", "뼈 길이 변동 [%]",
+            "바닥 아래 [%]", "기울기 [°]", "공중 엉덩이 오차 [cm]" if synthetic else "—",
+            f"점프 [cm] ({ref_word} {'/'.join(f'{v:g}' for v in truth_j)})"]
+    cols = ["jitter_ms2", spike_col, "slide_cms", "bone_cv_pct", "clamp_pct", "tilt_deg",
+            "hip_rmse_flight_cm" if synthetic else None, "jump_cm"]
+    target = {"A2 +gap/heel": [6], "A3 +smooth": [2], "A4 +outlier": [3], "A5 +bones": [5], "A6 +level": [7],
+              "A7 +footlock": [4], "A8 +flight": [8, 9]}
     rows, bold, red = [head], set(), set()
-    target = {"A2 +gap/heel": 4, "A3 +smooth": 2, "A4 +bones": 3, "A5 +level": 5, "A6 +flight": 6}
     for i, k in enumerate(order, 1):
         r = R[k]
-        g = lambda key: "-" if key not in r else (f"{r[key]:g}" if not isinstance(r[key], list) else " / ".join(f"{v:g}" for v in r[key]))
-        rows.append([k.split()[0], change[k], g("jitter_ms2"), g("bone_cv_pct"), g("clamp_pct"), g("tilt_deg"),
-                     g(err_col) if synthetic else "", g("jump_cm")])
-        if k in target:
-            bold.add((i, target[k]))
-        if k == "A6 +flight":
-            bold.add((i, 7))
+        g = lambda key: "" if key is None else "-" if key not in r else (
+            f"{r[key]:g}" if not isinstance(r[key], list) else " / ".join(f"{v:g}" for v in r[key]))
+        rows.append([k.split()[0], change[k]] + [g(c) for c in cols])
+        bold.update((i, j) for j in target.get(k, []))
         if k == "A1 provided":
-            red.update({(i, 2), (i, 4), (i, 7)})
-    table(s5, 0.5, 1.4, 12.33, rows, [0.55, 2.75, 1.35, 1.25, 1.4, 1.0, 1.75, 2.28], size=11, row_h=0.36,
+            red.update({(i, 2), (i, 6), (i, 9)})
+    table(s5, 0.5, 1.35, 12.33, rows, [0.5, 2.3, 0.95, 1.2, 1.2, 1.0, 0.95, 0.85, 1.2, 2.18], size=10, row_h=0.31,
           bold_cells=bold, red_cells=red)
-    picture(s5, res / "ablation_hip.png", 0.5, 4.4, h=2.6)
-    lx = 0.5 + 2.6 * 1500 / 510 + 0.3
-    text(s5, lx, 4.4, 12.83 - lx, 2.7, [
+    picture(s5, res / "ablation_hip.png", 0.5, 4.65, h=2.45)
+    lx = 0.5 + 2.45 * 1500 / 510 + 0.3
+    text(s5, lx, 4.7, 12.83 - lx, 2.45, [
         [("각 단계는 자기가 노린 지표만 줄인다", {"bold": True, "color": BLUE, "size": 14})],
-        "점프는 A6에서만 돌아옴: 높이 정보가 3D 데이터에 없어서 A2–A5로는 복원 불가.",
+        "새로 넣은 A4·A7: 튄 값 주변 오차 "
+        f"{R['A3 +smooth'].get('spike_err_cm', 0):g} → {R['A4 +outlier'].get('spike_err_cm', 0):g} cm, 발 미끄러짐 "
+        f"{R['A6 +level']['slide_cms']:g} → {R['A7 +footlock']['slide_cms']:g} cm/s",
+        "점프는 A8에서만 돌아옴: 높이 정보가 3D 데이터에 없어서 A2–A7로는 복원 불가.",
         [("한계: ", {"bold": True, "color": RED}),
          ("카메라가 고정돼 있어야 함, 걸어도 제자리(이동 복원 없음), "
           + ("가짜 데이터로만 검증 → 실제 영상 필요" if synthetic else "6Hz 필터가 아주 빠른 동작은 약간 뭉갬"), {})]],

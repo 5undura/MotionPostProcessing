@@ -10,7 +10,11 @@ provided/          교수님 제공 코드 원본 (수정하지 않음)
   utils/viser_test.py                  3D 뼈대 시각화 (브라우저 http://localhost:4242)
 scripts/           내가 고친/새로 만든 코드
   extract.py         영상 → 3D world 좌표 + 2D 화면 좌표 (data/videos/ → data/raw_keypoints/)
-  postprocess.py     후처리 (p1_2 개선판): 보간 → 떨림 제거 → 뼈 길이 고정 → 기울기 보정 → 발 접촉 기반 높이
+  postprocess.py     후처리 (p1_2 개선판): 보간 → 튀는 값 제거 → 떨림 제거 → 뼈 길이 고정 → 기울기 보정
+                     → 디딘 발 고정 → 발 접촉 기반 높이  (제공 코드는 provided/에서 그대로 불러와 비교 기준으로 씀)
+  ablation.py        한 단계씩 켜는 before/after 실험 → results/<이름>/ablation.md, .png
+  report_figs.py     PPT용 그림,  make_ppt.py  템플릿(report/template.pptx) 채우기
+docs/mocap_survey.md 기존 mocap 프로그램(RGB MoCap, FreeMoCap, Pose2Sim, WHAM, GVHMR 등) 구조 조사
   evaluate.py        제공 코드 vs 내 결과 비교: 지표(metrics.json), 그래프, 비교 영상(compare.mp4)
   viser_compare.py   raw / 제공 코드 / 내 결과를 Viser로 나란히 재생 (http://localhost:8080)
   synthetic.py       정답을 아는 가짜 점프 데이터 (방법 검증용)
@@ -24,9 +28,10 @@ results/           전·후 비교 수치와 그림
 ```bash
 cd scripts && PY=../../.venv/bin/python
 $PY extract.py                 # data/videos/*.mp4 → 관절 좌표
-$PY postprocess.py             # 후처리 (단계 끄기: --no-smooth --no-bones --no-level --no-flight)
+$PY postprocess.py             # 후처리 (단계 끄기: --no-outlier --no-smooth --no-bones --no-level --no-footlock --no-flight)
 $PY evaluate.py                # 비교 지표·그림·영상 → results/<영상이름>/
 $PY viser_compare.py <영상이름>   # 3D로 나란히 보기
+$PY ablation.py <영상이름> && $PY report_figs.py <영상이름> && $PY make_ppt.py <영상이름>   # 보고서
 ```
 
 ## 영상 찍는 법 (점프 테스트)
