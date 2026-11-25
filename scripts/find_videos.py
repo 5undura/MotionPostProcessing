@@ -97,6 +97,56 @@ def analyze(path, sample_fps=6.0):
     return rec, sample_fps
 
 
+def storyboard_frames(vid, folder):
+    """[클라우드용] 유튜브가 영상은 막아도 '미리보기 썸네일 묶음(storyboard)'은 줌 → 약 2초에 1장, 320x180.
+    발차기 순간은 못 잡지만 '전신이 보이나·한 명인가·카메라가 고정인가'는 판단 가능."""
+    import email
+    path = folder / f"{vid}.mhtml"
+    if not path.exists():
+        subprocess.run(YTDLP + ["--extractor-args", "youtube:player_client=web_safari", "-f", "sb0",
+                                "-o", str(path), f"https://www.youtube.com/watch?v={vid}"], capture_output=True, timeout=600)
+    if not path.exists():
+        return []
+    msg = email.message_from_bytes(path.read_bytes())
+    tiles = []
+    for part in msg.walk():
+        if part.get_content_type().startswith("image/"):
+            sheet = cv2.imdecode(np.frombuffer(part.get_payload(decode=True), np.uint8), 1)
+            h, w = sheet.shape[:2]
+            for r in range(h // 180):
+                for c in range(w // 320):
+                    tile = sheet[r * 180:(r + 1) * 180, c * 320:(c + 1) * 320]
+                    if tile.mean() > 5:                                   # 마지막 장의 빈 칸 제외
+                        tiles.append(tile)
+    return tiles
+
+
+def analyze_frames(frames, sample_fps):
+    """analyze()와 같은 검사를 이미 있는 프레임 목록에 대해"""
+    import mediapipe as mp
+    pose = mp.solutions.pose.Pose(static_image_mode=True, model_complexity=1)
+    rec, prev_gray, prev_hist = [], None, None
+    for k, frame in enumerate(frames):
+        H, W = frame.shape[:2]
+        big = cv2.resize(frame, (W * 2, H * 2))
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        hist = cv2.calcHist([cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)], [0, 1], None, [16, 16], [0, 180, 0, 256])
+        cv2.normalize(hist, hist)
+        cut = prev_hist is not None and cv2.compareHist(prev_hist, hist, cv2.HISTCMP_BHATTACHARYYA) > 0.5
+        res = pose.process(cv2.cvtColor(big, cv2.COLOR_BGR2RGB))
+        r = dict(t=k / sample_fps, det=False, full=False, size=0.0, cam=np.nan, cut=bool(cut), foot_y=np.nan, leg=np.nan)
+        if res.pose_landmarks:
+            P = np.array([[l.x * W, l.y * H] for l in res.pose_landmarks.landmark])
+            r.update(det=True, size=float((P[29:33, 1].max() - P[0, 1]) / H),
+                     full=bool(np.all((P[HEAD] > 0).all(1) & (P[HEAD, 0] < W) & (P[HEAD, 1] < H))))
+        if prev_gray is not None and not cut:                             # 2초 간격이라 배경 차이로 대략만 봄
+            r["cam"] = float(np.abs(gray[:40].astype(float) - prev_gray[:40]).mean())
+        rec.append(r)
+        prev_gray, prev_hist = gray, hist
+    pose.close()
+    return rec
+
+
 def best_segment(rec, sfps, min_size=0.45, max_cam=8.0):
     """조건을 모두 만족하는 샘플이 끊기지 않고 이어지는 가장 긴 구간 (컷에서 끊음)"""
     good = [r["det"] and r["full"] and r["size"] >= min_size and not r["cut"]
@@ -129,6 +179,8 @@ def main():
     ap.add_argument("--query", required=True)
     ap.add_argument("--n", type=int, default=8)
     ap.add_argument("--max-sec", type=int, default=240, help="영상 앞부분 몇 초까지만 받을지")
+    ap.add_argument("--storyboard", action="store_true",
+                    help="영상 대신 미리보기 썸네일(약 2초에 1장)로 검사. 클라우드 서버처럼 다운로드가 막힌 곳용")
     a = ap.parse_args()
     folder = ROOT / "data" / "video_search" / a.cls
     folder.mkdir(parents=True, exist_ok=True)
@@ -136,6 +188,25 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for v in search(a.query, a.n):
+        if a.storyboard:
+            tiles = storyboard_frames(v["id"], folder)
+            if not tiles:
+                print(f"[fail] {v['id']} 미리보기 없음")
+                continue
+            sfps = len(tiles) / max(v["duration"], 1)
+            rec = analyze_frames(tiles, sfps)
+            seg = best_segment(rec, sfps, min_size=0.35, max_cam=25.0)
+            if seg:
+                seg["jumps"] = None                                           # 2초 간격이라 점프는 못 셈
+                k0, k1 = int(seg["start_s"] * sfps), int(seg["end_s"] * sfps) + 1
+                sheet = np.vstack([np.hstack(tiles[i:i + 4] + [np.zeros_like(tiles[0])] * (4 - len(tiles[i:i + 4])))
+                                   for i in range(k0, min(k1, k0 + 16), 4)])
+                cv2.imwrite(str(out_dir / f"{a.cls}_{v['id']}.jpg"), sheet)
+            row = dict(v, det=round(np.mean([r["det"] for r in rec]), 2), full=round(np.mean([r["full"] for r in rec]), 2),
+                       cuts=int(sum(r["cut"] for r in rec)), seg=seg)
+            rows.append(row)
+            print(f"[{a.cls}] {v['id']} det {row['det']:.0%} full {row['full']:.0%} best {seg} | {v['title'][:50]}")
+            continue
         path = download(v["id"], folder, a.max_sec)
         if path is None:
             print(f"[fail] {v['id']} 다운로드 실패 (클라우드 서버라면 유튜브 봇 확인 때문. 맥북에서 실행)")
