@@ -27,6 +27,7 @@ AI & Machine Learning 2026-2, 11주차 PPT 71~72쪽. 파이널 프로젝트(→ 
 - 코드를 바꿀 때마다 무엇을 왜 바꿨는지 쉽게 설명한다 (구두시험 대비, 내가 설명할 수 있어야 함).
 - 전·후 비교는 **같은 입력 파일**로, 수치(아래 평가 지표)와 그림을 `results/`에 자동 저장한다.
 - 단계마다 git 커밋. 저장소는 비공개(private).
+- **시행착오는 `docs/devlog.md`에 계속 기록**한다 (시도 → 결과 숫자 → 원인 → 바꾼 것). 구두시험 대비.
 - 실행 환경: `../.venv` (AI_ML_UnityProject/.venv, Python 3.10, mediapipe 0.10.21)
 
 ## 제공 코드 분석: `create_height_corrected_target()`
