@@ -54,3 +54,12 @@
 - **바꾼 것**: 판정용 속도만 2Hz로 한 번 더 부드럽게 한 발목으로 잼 ('멈춰 있다'는 느린 성질). 닿은 프레임 100%가 기준 안으로.
   결과: 25.7 → **1.9cm/s**, 관절 오차 3.46 → 2.99cm.
 - **남은 한계**: 엉덩이가 원점에 고정이라 실제로 이동하는 걸음은 표현 불가 (그 경우 발을 고정하면 오히려 틀림 → 속도 조건으로 걸러냄).
+
+## 2026-11-25 · 빌려 쓸 코드 R&D (보고서: docs/rnd_candidates.md)
+- **방법**: 다른 모델(Fable)에게 GitHub·상용 도구 조사를 맡김. 라이선스는 원본 LICENSE 파일을 직접 열어 확인, 후보는 아직 하나도 실행해 보지 않음.
+- **중요한 발견**: 우리 'raw'는 사실 이미 한 번 걸러진 값. `extract.py`와 제공 코드 모두 `smooth_landmarks=True`라서
+  MediaPipe가 내부에서 한 방향 One Euro 필터를 이미 건다 (코드에서 직접 확인). → 'raw 떨림' 숫자를 해석할 때 주의,
+  `smooth_landmarks=False`로 한 번 더 추출해서 비교하면 그 자체가 before/after 실험 한 줄.
+- **피할 것**: MediaPipe 업그레이드 / Tasks API 전환 (보고서에 따르면 0.10.31부터 `mp.solutions`가 없어져 제공 코드가 깨짐 → 0.10.21 고정),
+  scipy가 필요한 filterpy·Pose2Sim filtering.py 통째 import, 라이선스가 평가 전용인 코드.
+- **다음 후보**: ① 논문 지표(WHAM jitter·foot sliding, MIT) ② smooth_landmarks 끄기 ③ One Euro vs Butterworth ④ 공중 포물선 맞추기
