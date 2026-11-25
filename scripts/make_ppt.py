@@ -207,7 +207,7 @@ def main(name):
     for sh in s5.shapes:
         if sh.has_text_frame and sh.text_frame.text.strip() == "Results & Evaluation":
             sh.text_frame.paragraphs[0].runs[0].text = "Results & Evaluation: 한 단계씩 바꾸기"
-    order = list(R.keys())
+    order = [k for k in R if k != "A9 +ballistic"]   # A9는 가짜 데이터에서 판단 불가 → 본문 표에서 제외
     change = {"A0 raw": "MediaPipe 원본", "A1 provided": "제공 코드 p1_2", "A2 +gap/heel": "+ 보간, 뒤꿈치, 자르기 없음",
               "A3 +smooth": "+ 떨림 제거", "A4 +outlier": "+ 튀는 값 제거", "A5 +bones": "+ 뼈 길이 고정",
               "A6 +level": "+ 기울기 보정", "A7 +footlock": "+ 디딘 발 고정", "A8 +flight": "+ 발 접촉 기반 높이"}
