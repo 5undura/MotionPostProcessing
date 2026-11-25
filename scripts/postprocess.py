@@ -162,6 +162,29 @@ def smooth(arr, fps, cutoff=6.0):
     return y[pad:pad + len(arr)]
 
 
+def one_euro(arr, fps, min_cutoff=1.0, beta=1.0, d_cutoff=1.0, scale=1.0, both_ways=True):
+    """One Euro 필터 (Casiez 2012). Pose2Sim one_euro_filter_1d 처럼 앞→뒤, 뒤→앞 두 번 적용해 시간 지연을 없앰.
+    핵심: cutoff = min_cutoff + beta × |속도|  → 가만히 있으면 강하게(min_cutoff), 빨리 움직이면 약하게 거름.
+    Butterworth는 cutoff가 고정(6Hz)이라 '서 있을 때 떨림'과 '점프처럼 빠른 동작'을 같은 세기로 거른다.
+    scale: 속도 단위를 맞추는 값. world(m)는 1, 화면(px)은 'px/m'를 넣어 같은 beta를 쓸 수 있게 함."""
+    def alpha(cutoff):
+        tau = 1.0 / (2 * np.pi * cutoff)
+        return 1.0 / (1.0 + tau * fps)
+
+    def once(x):
+        y = np.empty_like(x)
+        y[0], dx = x[0], np.zeros_like(x[0])
+        a_d = alpha(d_cutoff)
+        for n in range(1, len(x)):
+            dx = dx + a_d * ((x[n] - y[n - 1]) * fps - dx)                # 속도도 한 번 걸러서 씀
+            a = alpha(min_cutoff + beta * np.abs(dx) / scale)
+            y[n] = y[n - 1] + a * (x[n] - y[n - 1])
+        return y
+
+    y = once(arr)
+    return once(y[::-1])[::-1] if both_ways else y
+
+
 # ------------------------------------------------------------------ 4. 뼈 길이 고정
 def bone_lengths(seq):
     return np.stack([np.linalg.norm(seq[:, c] - seq[:, p], axis=1) for p, c in LIMB_BONES], 1)
@@ -305,7 +328,39 @@ def runs_of(mask):
     return out
 
 
-def height(seq, img, contact, fps, ground_px):
+def scale_to_height(seq, standing, height_m):
+    """[선택] 실제 키로 몸 크기 보정 (Sports2D의 '실제 키 ÷ 화면 속 키' 생각을 world 좌표에 적용)
+    MediaPipe world 좌표의 미터는 모델이 추정한 값이라 실제 몸 크기와 다를 수 있다 → 점프 높이도 같은 비율로 틀림.
+    머리 꼭대기 관절이 없어서 키 = (코 높이 − 가장 낮은 발 높이) ÷ 0.92 로 근사 (코는 대략 키의 92% 높이, 인체 치수 근사값).
+    서 있는 프레임들의 중앙값으로 비율 k = 실제 키 / 추정 키 를 구해 좌표 전체에 곱함."""
+    if standing.sum() < 5:
+        return seq, 1.0
+    est = np.median((seq[standing, 0, 1] - seq[standing][:, FOOT, 1].min(1)) / 0.92)
+    k = float(height_m / est)
+    return seq * k, k
+
+
+def fit_ballistic(off, contact, fps):
+    """[선택] 공중 구간을 포물선으로 맞추기 (Rokoko의 'jumping arc' 아이디어 + 물리)
+    공중에서는 중력만 받으니 높이 h(t) = h0 + v0·t − ½·g·t².  g는 알고 있으니 모르는 값은 h0, v0 두 개뿐.
+    → 'h(t) + ½·g·t²' 가 t에 대한 직선이 되므로 직선 맞추기(최소제곱)로 h0, v0를 구한다.
+    프레임마다 따로 잰 화면 측정값의 잡음을 구간 전체로 평균하는 효과.
+    한계: 포물선을 따르는 건 무게중심이지 엉덩이가 아님 (공중에서 다리를 접으면 몇 cm 어긋남)."""
+    out = off.copy()
+    resid = []
+    for s, e in runs_of(~contact):
+        n = e - s + 1
+        if n < 3:
+            continue
+        tt = np.arange(n) / fps
+        v0, h0 = np.polyfit(tt, off[s:e + 1] + 0.5 * G * tt ** 2, 1)
+        fit = h0 + v0 * tt - 0.5 * G * tt ** 2
+        resid.append(float(np.sqrt(np.mean((off[s:e + 1] - fit) ** 2))))
+        out[s:e + 1] = fit
+    return out, resid
+
+
+def height(seq, img, contact, fps, ground_px, ballistic=False):
     """프레임마다 몸 전체를 위로 올릴 양(offset = 엉덩이 높이)을 정한다. 결과 = seq + offset (y축)
 
     닿은 프레임: 가장 낮은 발 관절을 y=0에 (제공 코드와 같은 생각, 3D라서 정확)
@@ -321,14 +376,18 @@ def height(seq, img, contact, fps, ground_px):
     h2d = (ground_px - hip_px) * mpp                      # 화면으로 잰 엉덩이 높이 (모든 프레임)
     bias = float(np.median(h2d[contact] - off[contact]))  # 2D와 3D 기준 차이 보정값
     off[~contact] = h2d[~contact] - bias
+    resid = []
+    if ballistic:
+        off, resid = fit_ballistic(off, contact, fps)
     flights = []
-    for s, e in runs_of(~contact):
+    for i_run, (s, e) in enumerate(runs_of(~contact)):
         n = e - s + 1
         base = np.mean([off[i] for i in (s - 1, e + 1) if 0 <= i < len(off)])
         t_air = (n + 1) / fps
         flights.append(dict(start=int(s), end=int(e), frames=int(n), seconds=round(t_air, 3),
                             peak_lift_m=round(float(off[s:e + 1].max() - base), 3),
-                            physics_peak_m=round(G * t_air ** 2 / 8, 3)))   # 체공시간 T → 최고 높이 g·T²/8
+                            physics_peak_m=round(G * t_air ** 2 / 8, 3),   # 체공시간 T → 최고 높이 g·T²/8
+                            parabola_resid_cm=(round(resid[i_run] * 100, 2) if ballistic and i_run < len(resid) else None)))
     out = seq.copy()
     out[:, :, 1] += off[:, None]
     return out, flights, mpp
@@ -360,19 +419,25 @@ def process(npz_path, opts):
         img_s, _ = hampel(img_s, floor=2.0)
         n_out = int(bad.any(2).sum())
     if opts.smooth:
-        seq, img_s = smooth(seq, fps), smooth(img_s, fps)
+        if opts.filter == "oneeuro":            # 3D만 One Euro, 2D는 Butterworth (filter_compare.py 결과)
+            seq, img_s = one_euro(seq, fps, 2.0, 5.0), smooth(img_s, fps)
+        else:
+            seq, img_s = smooth(seq, fps), smooth(img_s, fps)
     if opts.bones:
         seq = fix_bones(seq)
     contact, ground_px, leg_px = detect_contact(img_s)
     tilt = 0.0
     if opts.level:
         seq, tilt = level(seq, contact)
+    scale_k = 1.0
+    if opts.height_m:
+        seq, scale_k = scale_to_height(seq, contact & (leg_straightness(seq) > 0.97), opts.height_m)
     feet_c = foot_contact_each(img_s, ground_px, leg_px)
     locked = np.zeros_like(feet_c)
     if opts.footlock:
         seq, locked = foot_lock(seq, feet_c, fps)
     if opts.flight:
-        ours, flights, mpp = height(seq, img_s, contact, fps, ground_px)
+        ours, flights, mpp = height(seq, img_s, contact, fps, ground_px, ballistic=opts.ballistic)
     else:                                   # 체공 복원 없이: 매 프레임 발 4개 중 최저점을 0에 (clamp 없음)
         ours, flights, mpp = seq.copy(), [], None
         ours[:, :, 1] -= ours[:, FOOT, 1].min(1)[:, None]
@@ -385,7 +450,7 @@ def process(npz_path, opts):
     export_unity_csv(ours, OUT_DIR / f"{name}_ours.csv")
     info = dict(source=npz_path.name, fps=fps, frames=t.tolist(), prof_frames=frames.tolist(),
                 contact=contact.astype(int).tolist(), foot_contact=feet_c.astype(int).tolist(),
-                locked=locked.astype(int).tolist(), outlier_joint_frames=n_out, flights=flights, tilt_deg=round(tilt, 2),
+                locked=locked.astype(int).tolist(), outlier_joint_frames=n_out, flights=flights, tilt_deg=round(tilt, 2), scale_k=round(scale_k, 3),
                 m_per_px=mpp, ground_px=ground_px, leg_px=leg_px, steps=vars(opts), **gap_info)
     json.dump(info, open(OUT_DIR / f"{name}_info.json", "w"), indent=1)
     fl = ", ".join(f"{f['seconds']}s 체공→{f['peak_lift_m']*100:.0f}cm (물리식 {f['physics_peak_m']*100:.0f}cm)"
@@ -403,6 +468,10 @@ def main():
     ap.add_argument("--no-level", dest="level", action="store_false")
     ap.add_argument("--no-footlock", dest="footlock", action="store_false")
     ap.add_argument("--no-flight", dest="flight", action="store_false")
+    ap.add_argument("--filter", choices=["butter", "oneeuro"], default="butter",
+                    help="떨림 제거 필터. oneeuro = 3D만 One Euro(2Hz, β5), 2D는 Butterworth")
+    ap.add_argument("--ballistic", action="store_true", help="공중 구간을 포물선으로 맞춤")
+    ap.add_argument("--height-m", type=float, default=None, help="실제 키[m]. 주면 몸 크기를 키에 맞춤")
     ap.add_argument("--suffix", default="", help="출력 이름 뒤에 붙일 말 (단계별 비교용)")
     ap.add_argument("--only", help="이 이름의 npz만 처리")
     opts = ap.parse_args()

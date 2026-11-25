@@ -10,6 +10,7 @@
  ],
  "rows": {
   "A0 raw": {
+   "jerk": 220.77,
    "jitter_ms2": 40.53,
    "spike_ms2": 267.91,
    "slide_cms": 60.39,
@@ -17,11 +18,13 @@
    "tilt_deg": 4.47
   },
   "A1 provided": {
+   "jerk": 322.01,
    "jitter_ms2": 58.9,
    "spike_ms2": 273.1,
    "slide_cms": 60.39,
    "bone_cv_pct": 13.37,
    "tilt_deg": 4.48,
+   "skate_pct": 85.35,
    "clamp_pct": 13.12,
    "jump_cm": [
     3.6,
@@ -30,14 +33,19 @@
    "hip_rmse_cm": 5.75,
    "hip_rmse_flight_cm": 15.54,
    "joint_err_cm": 5.98,
+   "accel_err": 59.02,
+   "pa_mpjpe_cm": 1.92,
+   "slide_gt_mm": 20.06,
    "spike_err_cm": 5.43
   },
   "A2 +gap/heel": {
+   "jerk": 297.86,
    "jitter_ms2": 54.29,
    "spike_ms2": 273.01,
    "slide_cms": 60.39,
    "bone_cv_pct": 13.48,
    "tilt_deg": 4.47,
+   "skate_pct": 77.53,
    "clamp_pct": 0.0,
    "jump_cm": [
     2.1,
@@ -46,14 +54,19 @@
    "hip_rmse_cm": 5.75,
    "hip_rmse_flight_cm": 14.47,
    "joint_err_cm": 6.16,
+   "accel_err": 54.54,
+   "pa_mpjpe_cm": 1.91,
+   "slide_gt_mm": 20.06,
    "spike_err_cm": 5.33
   },
   "A3 +smooth": {
+   "jerk": 39.66,
    "jitter_ms2": 11.18,
    "spike_ms2": 43.51,
    "slide_cms": 20.69,
    "bone_cv_pct": 8.26,
    "tilt_deg": 4.47,
+   "skate_pct": 39.87,
    "clamp_pct": 0.0,
    "jump_cm": [
     1.6,
@@ -62,14 +75,19 @@
    "hip_rmse_cm": 5.44,
    "hip_rmse_flight_cm": 15.6,
    "joint_err_cm": 5.46,
+   "accel_err": 11.16,
+   "pa_mpjpe_cm": 1.24,
+   "slide_gt_mm": 6.86,
    "spike_err_cm": 4.58
   },
   "A4 +outlier": {
+   "jerk": 37.74,
    "jitter_ms2": 10.67,
    "spike_ms2": 39.02,
    "slide_cms": 18.93,
    "bone_cv_pct": 8.01,
    "tilt_deg": 4.53,
+   "skate_pct": 35.02,
    "clamp_pct": 0.0,
    "jump_cm": [
     1.6,
@@ -78,14 +96,19 @@
    "hip_rmse_cm": 5.45,
    "hip_rmse_flight_cm": 15.62,
    "joint_err_cm": 5.47,
+   "accel_err": 10.67,
+   "pa_mpjpe_cm": 1.21,
+   "slide_gt_mm": 6.27,
    "spike_err_cm": 3.91
   },
   "A5 +bones": {
+   "jerk": 36.37,
    "jitter_ms2": 10.51,
    "spike_ms2": 60.75,
    "slide_cms": 26.0,
    "bone_cv_pct": 0.0,
    "tilt_deg": 4.53,
+   "skate_pct": 67.07,
    "clamp_pct": 0.0,
    "jump_cm": [
     1.1,
@@ -94,14 +117,19 @@
    "hip_rmse_cm": 5.63,
    "hip_rmse_flight_cm": 16.59,
    "joint_err_cm": 5.45,
+   "accel_err": 10.27,
+   "pa_mpjpe_cm": 1.16,
+   "slide_gt_mm": 8.66,
    "spike_err_cm": 3.88
   },
   "A6 +level": {
+   "jerk": 37.34,
    "jitter_ms2": 10.81,
    "spike_ms2": 61.03,
    "slide_cms": 25.73,
    "bone_cv_pct": 0.0,
    "tilt_deg": 0.04,
+   "skate_pct": 70.37,
    "clamp_pct": 0.0,
    "jump_cm": [
     0.4,
@@ -110,14 +138,19 @@
    "hip_rmse_cm": 5.55,
    "hip_rmse_flight_cm": 16.31,
    "joint_err_cm": 3.46,
+   "accel_err": 10.48,
+   "pa_mpjpe_cm": 1.16,
+   "slide_gt_mm": 8.57,
    "spike_err_cm": 1.91
   },
   "A7 +footlock": {
+   "jerk": 25.21,
    "jitter_ms2": 8.43,
    "spike_ms2": 51.78,
    "slide_cms": 1.94,
    "bone_cv_pct": 0.0,
    "tilt_deg": 0.23,
+   "skate_pct": 11.23,
    "clamp_pct": 0.0,
    "jump_cm": [
     0.6,
@@ -126,14 +159,19 @@
    "hip_rmse_cm": 5.44,
    "hip_rmse_flight_cm": 16.31,
    "joint_err_cm": 2.99,
+   "accel_err": 7.97,
+   "pa_mpjpe_cm": 0.95,
+   "slide_gt_mm": 0.79,
    "spike_err_cm": 1.42
   },
   "A8 +flight": {
+   "jerk": 27.42,
    "jitter_ms2": 8.94,
    "spike_ms2": 63.55,
    "slide_cms": 1.94,
    "bone_cv_pct": 0.0,
    "tilt_deg": 0.23,
+   "skate_pct": 3.3,
    "clamp_pct": 0.0,
    "jump_cm": [
     19.0,
@@ -142,6 +180,30 @@
    "hip_rmse_cm": 1.29,
    "hip_rmse_flight_cm": 0.69,
    "joint_err_cm": 1.56,
+   "accel_err": 6.6,
+   "pa_mpjpe_cm": 0.95,
+   "slide_gt_mm": 0.79,
+   "spike_err_cm": 1.42
+  },
+  "A9 +ballistic": {
+   "jerk": 27.35,
+   "jitter_ms2": 8.98,
+   "spike_ms2": 63.11,
+   "slide_cms": 1.94,
+   "bone_cv_pct": 0.0,
+   "tilt_deg": 0.23,
+   "skate_pct": 3.3,
+   "clamp_pct": 0.0,
+   "jump_cm": [
+    18.9,
+    25.1
+   ],
+   "hip_rmse_cm": 1.29,
+   "hip_rmse_flight_cm": 0.67,
+   "joint_err_cm": 1.55,
+   "accel_err": 6.47,
+   "pa_mpjpe_cm": 0.95,
+   "slide_gt_mm": 0.79,
    "spike_err_cm": 1.42
   }
  },

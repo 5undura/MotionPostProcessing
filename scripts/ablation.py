@@ -13,7 +13,8 @@
   A5  + bones        뼈 길이 고정
   A6  + level        기울기 보정
   A7  + footlock     디딘 발 고정 (발목 수평 위치 고정 + 무릎 IK)
-  A8  + flight       발 접촉 기반 체공 높이 복원 (= 최종)
+  A8  + flight       발 접촉 기반 체공 높이 복원
+  A9  + ballistic    공중 구간 포물선 맞추기 (가짜 데이터의 정답이 정확한 포물선이라 여기선 유리하게 나옴 → 실제 영상으로 판단)
 → 각 줄은 바로 윗줄과 '한 단계만' 다르다.
 
 지표 (정답 truth가 있으면 오차까지)
@@ -26,6 +27,7 @@
   tilt_deg          서 있을 때 '발→엉덩이' 방향이 +y에서 기운 각도 ↓
   jump_cm           점프마다 엉덩이가 올라간 최고 높이 (정답/물리식과 비교)
   hip_rmse_cm / hip_rmse_flight_cm / joint_err_cm   (정답 있을 때)
+  논문 정의 지표 (metrics_paper.py): jerk, skate_pct, accel_err, pa_mpjpe_cm, slide_gt_mm → ablation_paper.md
 
 출력: results/<이름>/ablation.json, ablation.md (표), ablation.png (막대그래프), ablation_hip.png
 사용: python ablation.py synthetic_jump
@@ -40,14 +42,15 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+import metrics_paper as mp_
 import postprocess as pp
 
 ROOT = pp.ROOT
-STEP_KEYS = ["smooth", "outlier", "bones", "level", "footlock", "flight"]
+STEP_KEYS = ["smooth", "outlier", "bones", "level", "footlock", "flight", "ballistic"]
 STEPS = [("A2 +gap/heel", set())]          # 한 줄씩 내려갈 때마다 단계 하나씩 추가
 for i, k in enumerate(STEP_KEYS):
     STEPS.append((f"A{i + 3} +{k}", set(STEP_KEYS[:i + 1])))
-FINAL = STEPS[-1][0]
+FINAL = "A8 +flight"          # 보고서 기준 최종 (A9 포물선은 실제 영상에서만 판단하는 선택 단계)
 
 
 def pipeline(raw, img, fps, on):
@@ -66,7 +69,7 @@ def pipeline(raw, img, fps, on):
     if "footlock" in on:
         seq, _ = pp.foot_lock(seq, pp.foot_contact_each(img_s, gpx, lpx), fps)
     if "flight" in on:
-        out, _, _ = pp.height(seq, img_s, c, fps, gpx)
+        out, _, _ = pp.height(seq, img_s, c, fps, gpx, ballistic="ballistic" in on)
     else:
         out = seq.copy()
         out[:, :, 1] -= out[:, pp.FOOT, 1].min(1)[:, None]
@@ -97,11 +100,13 @@ def foot_slide(seq, feet_c, fps):
 def metrics(seq, fps, standing, flights, truth, flight_mask, feet_c, floor=True, near_spike=None):
     bl = pp.bone_lengths(seq)
     acc = np.linalg.norm(np.diff(seq, 2, axis=0) * fps ** 2, axis=2)
-    m = dict(jitter_ms2=float(acc.mean()), spike_ms2=float(np.percentile(acc, 99.9)),
+    m = dict(jerk=mp_.jerk(seq, fps),
+             jitter_ms2=float(acc.mean()), spike_ms2=float(np.percentile(acc, 99.9)),
              slide_cms=foot_slide(seq, feet_c, fps),
              bone_cv_pct=float((bl.std(0) / bl.mean(0)).mean() * 100),
              tilt_deg=tilt_deg(seq, standing))
     if floor:
+        m["skate_pct"] = mp_.skate_pct(seq, fps)
         m["clamp_pct"] = float((seq[:, pp.FOOT, 1] < -0.005).mean() * 100)
         h = hip_y(seq)
         m["jump_cm"] = [float((h[s:e + 1].max() - np.mean([h[i] for i in (s - 1, e + 1) if 0 <= i < len(h)])) * 100)
@@ -111,6 +116,9 @@ def metrics(seq, fps, standing, flights, truth, flight_mask, feet_c, floor=True,
         m["hip_rmse_cm"] = float(np.sqrt(np.mean(err ** 2)) * 100)
         m["hip_rmse_flight_cm"] = float(np.sqrt(np.mean(err[flight_mask] ** 2)) * 100)
         m["joint_err_cm"] = float(np.linalg.norm(seq - truth, axis=2).mean() * 100)
+        m["accel_err"] = mp_.accel_err(seq, truth, fps)
+        m["pa_mpjpe_cm"] = mp_.pa_mpjpe_cm(seq, truth)
+        m["slide_gt_mm"] = mp_.slide_gt_mm(seq, truth)
     if truth is not None and near_spike is not None:
         rel = lambda s_: s_ - s_[:, [23, 24]].mean(1, keepdims=True)      # 몸 높이 차이는 빼고 자세만 비교
         m["spike_err_cm"] = float(np.linalg.norm(rel(seq) - rel(truth), axis=2)[near_spike].mean() * 100)
@@ -166,14 +174,19 @@ def run(name):
     out_dir.mkdir(parents=True, exist_ok=True)
     json.dump(res, open(out_dir / "ablation.json", "w"), indent=1, ensure_ascii=False)
     write_md(res, out_dir / "ablation.md")
+    write_md(res, out_dir / "ablation_paper.md", PAPER_KEYS)
     plot(res, out_dir / "ablation.png")
     plot_hip(t / fps, seqs, truth, flights, out_dir / "ablation_hip.png")
     print(open(out_dir / "ablation.md").read())
+    print(open(out_dir / "ablation_paper.md").read())
 
 
-def write_md(res, path):
-    keys = [k for k in ("jitter_ms2", "spike_ms2", "spike_err_cm", "slide_cms", "bone_cv_pct", "clamp_pct", "tilt_deg", "hip_rmse_cm",
-                        "hip_rmse_flight_cm", "joint_err_cm", "jump_cm") if any(k in r for r in res["rows"].values())]
+PAPER_KEYS = ("jerk", "skate_pct", "accel_err", "pa_mpjpe_cm", "slide_gt_mm", "joint_err_cm")
+
+
+def write_md(res, path, keys_all=None):
+    keys = [k for k in (keys_all or ("jitter_ms2", "spike_ms2", "spike_err_cm", "slide_cms", "bone_cv_pct", "clamp_pct", "tilt_deg", "hip_rmse_cm",
+                        "hip_rmse_flight_cm", "joint_err_cm", "jump_cm")) if any(k in r for r in res["rows"].values())]
     lines = ["| step | " + " | ".join(keys) + " |", "|---" * (len(keys) + 1) + "|"]
     for name, r in res["rows"].items():
         lines.append(f"| {name} | " + " | ".join(
@@ -224,7 +237,7 @@ def plot_hip(t, seqs, truth, flights, path):
     if truth is not None:
         ax.plot(t, hip_y(truth), color="#1a7f37", lw=3, alpha=0.5, label="ground truth")
     ax.plot(t, hip_y(seqs["A1 provided"]), color="#d1242f", lw=1.3, label="A1 provided")
-    before = STEPS[-2][0]
+    before = "A7 +footlock"
     ax.plot(t, hip_y(seqs[before]), color="#8250df", lw=1.3, ls="--", label=f"{before.split()[0]} (before flight step)")
     ax.plot(t, hip_y(seqs[FINAL]), color="#0969da", lw=1.8, label=f"{FINAL.split()[0]} final")
     ax.set_xlabel("time [s]"); ax.set_ylabel("hip height [m]")
