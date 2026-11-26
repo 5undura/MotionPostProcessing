@@ -28,8 +28,10 @@ OUT_DIR = ROOT / "data" / "raw_keypoints"
 EXTS = (".mp4", ".mov", ".m4v", ".avi")
 
 
-def extract(video_path):
-    pose = mp.solutions.pose.Pose(static_image_mode=False, model_complexity=2, smooth_landmarks=True,
+def extract(video_path, mp_smooth=True):
+    """mp_smooth: MediaPipe 내부 스무딩(한 방향 One Euro). 제공 코드와 같게 기본 True.
+    False로 뽑으면 '진짜 raw'와 비교할 수 있음 (보너스 실험)."""
+    pose = mp.solutions.pose.Pose(static_image_mode=False, model_complexity=2, smooth_landmarks=mp_smooth,
                                   enable_segmentation=False, min_detection_confidence=0.5,
                                   min_tracking_confidence=0.5)
     cap = cv2.VideoCapture(str(video_path))
@@ -57,17 +59,20 @@ def extract(video_path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--no-mp-smooth", action="store_true",
+                    help="MediaPipe 내부 스무딩 끄기 → 파일 이름 뒤에 _nosmooth (제공 코드 비교용 기본 추출은 그대로)")
     args = ap.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     videos = sorted(p for p in VIDEO_DIR.glob("*") if p.suffix.lower() in EXTS)
     if not videos:
         raise SystemExit(f"영상이 없습니다: {VIDEO_DIR}")
     for v in videos:
-        out = OUT_DIR / f"{v.stem}.npz"
+        out = OUT_DIR / f"{v.stem}{'_nosmooth' if args.no_mp_smooth else ''}.npz"
         if out.exists() and not args.overwrite:
             print(f"[skip] {v.name}")
             continue
-        rows, image, meta = extract(v)
+        rows, image, meta = extract(v, mp_smooth=not args.no_mp_smooth)
+        meta["mp_smooth"] = not args.no_mp_smooth
         np.savez(out, data=rows, image=image, **meta)
         det = int(np.isfinite(image[:, 0, 0]).sum())
         print(f"[ok] {v.name}: {meta['total_frames']} frames @ {meta['fps']:.1f}fps, "

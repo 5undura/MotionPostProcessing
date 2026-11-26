@@ -7,7 +7,17 @@ AI & Machine Learning 2026-2, 11주차 PPT 71~72쪽. 파이널 프로젝트(→ 
 2. **코드 수정**: `p1_2_post_processing.py`를 고쳐 **나만의 후처리 방법**을 구현한다. 어디를 왜 고쳤는지 설명한다.
 3. **결과 평가**: 원본과 개선된 모션을 비교한다. 개선됐는지, 남은 한계는 무엇인지 논의한다.
 
-**제출물**: 수정한 .py / 전·후 비교 시각화(이미지 또는 영상) / 짧은 보고서(문제·방법·결과)
+→ 진행 상황·남은 일: `docs/progress.md` / 강의록 요구사항 정리: `docs/course_requirements.md` / 시행착오: `docs/devlog.md`
+  (핵심: 9주차 의도는 '후처리 결과 = 정답(target) 데이터', 12주차엔 그 `_target.npy`가 파이널 분류기 입력)
+
+### 공식 과제 문구 (Assignment 02, 2026-11-20 확인)
+- **Submission**: Python code (GitHub 권장) + **PPT report, 최대 4장** (템플릿 `report/template.pptx`의 2~5쪽)
+- Data Acquisition: **파이널 프로젝트용 영상**에서 3D 모션 추출
+- Problem Identification: 시각화하고 문제 찾기
+- Post-processing: **제공된 후처리 방법을 내 데이터에 적용** (필수)
+- Results & Analysis: 후처리 전·후 비교 (필수 = raw vs 제공 코드)
+- Bonus: 추가 후처리(예: smoothing) 구현 / Unity 등으로 시각화 개선
+→ 내 파이프라인(postprocess.py)과 단계별 실험은 **보너스**, 본문 필수는 raw vs provided.
 **마감**: 과제 공지 후 2주 (정확한 날짜 확인 후 여기 적기)
 
 ## 보고서 원칙 (교수님 강조, 2026-11-19)
@@ -20,6 +30,7 @@ AI & Machine Learning 2026-2, 11주차 PPT 71~72쪽. 파이널 프로젝트(→ 
 - 코드를 바꿀 때마다 무엇을 왜 바꿨는지 쉽게 설명한다 (구두시험 대비, 내가 설명할 수 있어야 함).
 - 전·후 비교는 **같은 입력 파일**로, 수치(아래 평가 지표)와 그림을 `results/`에 자동 저장한다.
 - 단계마다 git 커밋. 저장소는 비공개(private).
+- **시행착오는 `docs/devlog.md`에 계속 기록**한다 (시도 → 결과 숫자 → 원인 → 바꾼 것). 구두시험 대비.
 - 실행 환경: `../.venv` (AI_ML_UnityProject/.venv, Python 3.10, mediapipe 0.10.21)
 
 ## 제공 코드 분석: `create_height_corrected_target()`
@@ -82,8 +93,23 @@ MediaPipe world 좌표는 '엉덩이 중심이 원점'이라 바닥 개념이 �
 - [x] 평가(evaluate.py) + Viser 비교(viser_compare.py)
 - [x] 가짜 데이터 검증 (results/synthetic_jump): 점프 높이 정답 20.3/25.5cm → 제공 코드 0.9/3.7cm, 내 방법 20.2/25.0cm.
       엉덩이 높이 오차(공중) 15.4cm → 1.5cm, 떨림 59 → 12 m/s², 기울기 4° → 3.9° 추정
-- [ ] 실제 점프 영상으로 확인 (촬영 예정)
-- [ ] 보고서
+- [x] 단계별 실험(ablation.py): A0 raw → A1 provided → A2~A8 한 단계씩 추가, 각 단계가 자기 지표만 개선함을 확인
+- [x] 기존 mocap 조사(docs/mocap_survey.md) → 빠진 단계 2개 추가 (2026-11-24)
+      · 튀는 값 제거(Hampel, Pose2Sim 방식): 튄 관절 주변 오차 4.58 → 3.91cm (Hampel이 22개 중 16개 잡음, 놓친 건 대부분 4cm 이하)
+      · 디딘 발 고정(foot lock): 닿은 발 수평 속도 25.7 → 1.9cm/s. 발목 고정 + 무릎 2관절 IK + 발 전체를 한 판으로 고정
+        (처음엔 발목만 고정 → 뒤꿈치·발끝이 계속 흔들려 효과 없었음. 정지 판정 속도는 2Hz로 다시 부드럽게 해서 잼)
+      · 가짜 데이터에 튀는 값(6%, ~15cm)과 다리의 느린 흔들림(0.4~1.5Hz, ~2cm)을 추가해 두 문제를 재현
+      · 제공 코드는 복사본 대신 provided/ 파일을 그대로 불러와 실행 (viser 없으면 빈 모듈로 대체)
+- [x] 실제 영상: 회오리 발차기 유튜브 튜토리얼 115~150초 (`tornado_clip`, 점프 4번). 접촉 판정 '실제 영상 모드' 추가 (`--ground-window 3`)
+- [x] PPT 재구성 (2026-11-26): 2·4쪽 = 실제 영상, 5쪽 = 실제 영상 표 + 가짜 데이터 검증 + 한계
+      만들기: `make_ppt.py tornado_clip synthetic_jump`
+- [ ] (보너스) Unity 캐릭터 영상
+
+### 보고서 다시 만들기 (실제 영상이 생기면 <이름>만 바꿔서)
+`postprocess.py --only tornado_clip --ground-window 3 → evaluate.py → ablation.py tornado_clip --ground-window 3 → report_figs.py tornado_clip → make_ppt.py tornado_clip synthetic_jump`
+(가짜 데이터는 `--ground-window` 없이)
+- 표의 줄 순서: A3 떨림 제거 → A4 튀는 값 제거. 파이프라인 안에서는 튀는 값 제거가 필터 '앞'에서 돌지만,
+  필터 없이 비교하면 떨림에 묻혀 효과가 안 보여서 표에서는 필터 다음 줄에 둠 (각 줄은 여전히 한 단계만 추가)
 
 ### 높이 복원 방법 변경 기록
 - 1차: 공중 프레임을 '이륙 직전/착지 직후 프레임 + 화면 엉덩이 변화'로 이어 붙임 → 점프 높이 30% 과소추정
