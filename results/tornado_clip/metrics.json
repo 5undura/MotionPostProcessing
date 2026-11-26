@@ -1,0 +1,48 @@
+{
+  "raw": {
+    "jitter_ms2": 74.51,
+    "bone_cv_pct": 17.76
+  },
+  "prof": {
+    "jitter_ms2": 80.37,
+    "bone_cv_pct": 17.96,
+    "clamped_pct": 1.2
+  },
+  "ours": {
+    "jitter_ms2": 18.91,
+    "bone_cv_pct": 0.0,
+    "below_ground_frames_pct": 0.71
+  },
+  "flights": [
+    {
+      "seconds": 0.333,
+      "physics_cm": 13.6,
+      "prof_cm": 6.8,
+      "ours_cm": 29.1
+    },
+    {
+      "seconds": 0.333,
+      "physics_cm": 13.6,
+      "prof_cm": 6.7,
+      "ours_cm": 47.0
+    },
+    {
+      "seconds": 0.25,
+      "physics_cm": 7.7,
+      "prof_cm": 6.2,
+      "ours_cm": 16.5
+    },
+    {
+      "seconds": 0.267,
+      "physics_cm": 8.7,
+      "prof_cm": 0.8,
+      "ours_cm": -4.6
+    },
+    {
+      "seconds": 0.467,
+      "physics_cm": 26.7,
+      "prof_cm": 3.1,
+      "ours_cm": 37.4
+    }
+  ]
+}

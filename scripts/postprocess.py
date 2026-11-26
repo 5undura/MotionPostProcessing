@@ -237,8 +237,9 @@ def level(seq, contact):
 LEGS = [(L_HIP, L_KNEE, L_ANKLE, (29, 31)), (R_HIP, R_KNEE, R_ANKLE, (30, 32))]
 
 
-def foot_contact_each(img, ground_px, leg_px, tol_ratio=0.04, min_len=5):
+def foot_contact_each(img, ground_px, leg_px, tol_ratio=None, min_len=5):
     """발마다 따로 '닿음' 판정 (왼발, 오른발). 화면에서 그 발의 뒤꿈치·발끝이 바닥 높이 근처면 닿음"""
+    tol_ratio = tol_ratio or CONTACT["tol"]
     out = []
     for _, _, _, (heel, toe) in LEGS:
         c = img[:, [heel, toe], 1].max(1) > ground_px - tol_ratio * leg_px
@@ -299,20 +300,56 @@ def foot_lock(seq, foot_contact, fps, max_speed=0.3, ramp=3):
 
 
 # ------------------------------------------------------------------ 7. 발 접촉 기반 높이
-def detect_contact(img, min_flight=3, tol_ratio=0.04):
+# 접촉 판정 설정 (영상마다 process()나 ablation.py가 채움). window_s=None이면 바닥선 하나
+CONTACT = dict(window_s=None, fps=30.0, tol=0.04)
+
+
+def detect_contact(img, min_flight=None, tol_ratio=0.04, window_s="cfg", fps=None):
     """화면(픽셀)에서 발이 땅 높이에 있으면 '닿음'.  (화면 y는 아래로 갈수록 커짐)
-    땅 높이 = 영상 전체에서 발이 가장 낮게 내려온 위치 근처(90 백분위수)
-    허용 오차 = 다리 길이의 4% (약 3~4cm)"""
+    땅 높이 = 발이 가장 낮게 내려온 위치 근처(90 백분위수)
+    허용 오차 = 다리 길이의 4% (약 3~4cm)
+    window_s: None이면 영상 전체에서 땅 높이 하나 (가짜 데이터처럼 사람이 제자리에 있을 때).
+              숫자(초)면 '실제 영상 모드': 사람이 카메라 쪽으로 다가오거나 멀어지면 화면 속 바닥선이 위아래로 움직임
+              (실제 태권도 영상에서 ±20px인데 허용 오차는 7px였음) → 바닥선을 시간에 따라 다시 잼.
+              1차 시도: 창마다 발 높이 90 백분위 → 착지 후 다른 깊이에 서면 1초 넘게 '공중'으로 오판
+              2차(현재): '화면에서 발이 멈춰 있으면 땅에 닿은 것' (공중의 발은 계속 움직임)
+                → 발이 0.15초 이상 멈춘 프레임들의 높이를 이어 붙여 바닥선으로 쓰고, 멈춘 프레임은 무조건 '닿음'
+                → 허용 오차 12%, 공중은 0.15초 이상만 인정"""
+    if window_s == "cfg":
+        window_s = CONTACT["window_s"]
+    fps = fps or CONTACT["fps"]
+    if min_flight is None:
+        min_flight = max(3, int(round(0.1 * fps)))       # 0.1초보다 짧은 '공중'은 잡음
     foot_y = img[:, FOOT, 1].max(1)
-    ground = np.percentile(foot_y, 90)
-    leg_px = np.median(np.linalg.norm(img[:, [L_HIP, R_HIP]] - img[:, [L_ANKLE, R_ANKLE]], axis=2))
-    contact = foot_y > ground - tol_ratio * leg_px
+    leg_seq = np.linalg.norm(img[:, [L_HIP, R_HIP]] - img[:, [L_ANKLE, R_ANKLE]], axis=2).mean(1)
+    leg_px = np.median(leg_seq)
+    if window_s is None:
+        ground_seq = np.full(len(foot_y), np.percentile(foot_y, 90))
+        leg_tol = np.full(len(foot_y), leg_px)
+        still = np.zeros(len(foot_y), bool)
+    else:
+        tol_ratio = max(tol_ratio, 0.12)
+        min_flight = max(min_flight, int(round(0.15 * fps)))
+        speed = np.abs(np.gradient(foot_y)) * fps / leg_px          # 발의 화면 속 속도 [다리 길이/초]
+        still = speed < 0.5
+        for s_, e_ in runs_of(still):
+            if e_ - s_ + 1 < int(0.15 * fps):
+                still[s_:e_ + 1] = False
+        k = np.where(still)[0]
+        g_raw = np.interp(np.arange(len(foot_y)), k, foot_y[k]) if len(k) else foot_y
+        half = max(1, int(window_s * fps / 2))
+        idx = [slice(max(0, i - half), i + half + 1) for i in range(len(foot_y))]
+        ground_seq = np.array([np.percentile(g_raw[w], 90) for w in idx])
+        leg_tol = np.array([np.median(leg_seq[w]) for w in idx])
+    CONTACT["tol"] = tol_ratio
+    contact = (foot_y > ground_seq - tol_ratio * leg_tol) | still
     # 너무 짧은 '공중'(min_flight 프레임 미만)은 잡음으로 보고 닿음으로 처리
     runs = runs_of(~contact)
     for s, e in runs:
         if e - s + 1 < min_flight:
             contact[s:e + 1] = True
-    return contact, float(ground), float(leg_px)
+    ground = ground_seq if window_s is not None else float(ground_seq[0])
+    return contact, ground, float(leg_px)
 
 
 def runs_of(mask):
@@ -373,7 +410,7 @@ def height(seq, img, contact, fps, ground_px, ballistic=False):
     leg_p = np.linalg.norm(img[:, [L_HIP, R_HIP]] - img[:, [L_ANKLE, R_ANKLE]], axis=2).mean(1)
     mpp = float(np.median(leg_w[contact] / leg_p[contact]))
     hip_px = img[:, [L_HIP, R_HIP], 1].mean(1)
-    h2d = (ground_px - hip_px) * mpp                      # 화면으로 잰 엉덩이 높이 (모든 프레임)
+    h2d = (np.asarray(ground_px) - hip_px) * mpp          # 화면으로 잰 엉덩이 높이 (모든 프레임). 바닥선이 프레임마다 다를 수 있음
     bias = float(np.median(h2d[contact] - off[contact]))  # 2D와 3D 기준 차이 보정값
     off[~contact] = h2d[~contact] - bias
     resid = []
@@ -408,6 +445,7 @@ def process(npz_path, opts):
     if "image" not in z:
         raise SystemExit(f"{npz_path.name}: 2D 좌표가 없습니다. scripts/extract.py 로 다시 추출하세요.")
     fps = float(z["fps"])
+    CONTACT.update(window_s=opts.ground_window, fps=fps)
     frames, world = provided_load(npz_path)
     prof = provided_height_correction(world)
 
@@ -451,7 +489,7 @@ def process(npz_path, opts):
     info = dict(source=npz_path.name, fps=fps, frames=t.tolist(), prof_frames=frames.tolist(),
                 contact=contact.astype(int).tolist(), foot_contact=feet_c.astype(int).tolist(),
                 locked=locked.astype(int).tolist(), outlier_joint_frames=n_out, flights=flights, tilt_deg=round(tilt, 2), scale_k=round(scale_k, 3),
-                m_per_px=mpp, ground_px=ground_px, leg_px=leg_px, steps=vars(opts), **gap_info)
+                m_per_px=mpp, ground_px=np.round(np.atleast_1d(ground_px), 1).tolist(), ground_window_s=opts.ground_window, leg_px=leg_px, steps=vars(opts), **gap_info)
     json.dump(info, open(OUT_DIR / f"{name}_info.json", "w"), indent=1)
     fl = ", ".join(f"{f['seconds']}s 체공→{f['peak_lift_m']*100:.0f}cm (물리식 {f['physics_peak_m']*100:.0f}cm)"
                    for f in flights) or "없음"
@@ -471,6 +509,8 @@ def main():
     ap.add_argument("--filter", choices=["butter", "oneeuro"], default="butter",
                     help="떨림 제거 필터. oneeuro = 3D만 One Euro(2Hz, β5), 2D는 Butterworth")
     ap.add_argument("--ballistic", action="store_true", help="공중 구간을 포물선으로 맞춤")
+    ap.add_argument("--ground-window", type=float, default=None,
+                    help="화면 속 바닥선을 몇 초 창마다 따로 잴지 (실제 영상은 3 정도. 생략하면 영상 전체에서 하나)")
     ap.add_argument("--height-m", type=float, default=None, help="실제 키[m]. 주면 몸 크기를 키에 맞춤")
     ap.add_argument("--suffix", default="", help="출력 이름 뒤에 붙일 말 (단계별 비교용)")
     ap.add_argument("--only", help="이 이름의 npz만 처리")
