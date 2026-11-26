@@ -41,6 +41,8 @@ def main(name):
         for s, e in air:
             ax.axvspan(t[s], t[e], color="#fbae40", alpha=0.3, lw=0)
 
+    if truth is None:
+        real_problems(name, info, raw, prof_t, t, air, fps, out)
     # ---------------- 2쪽: 문제 찾기 (raw만)
     fig, ax = plt.subplots(1, 3, figsize=(12, 2.9))
     ax[0].plot(t, raw[:, 15, 0] * 100, color=GRAY, lw=1, label="MediaPipe raw")
@@ -75,20 +77,57 @@ def main(name):
     a0.set_title("Hip height above floor (orange = feet off the ground)")
     a0.legend(fontsize=8, frameon=False, loc="center left", bbox_to_anchor=(0.0, 0.33))
     s, e = max(air, key=lambda r: r[1] - r[0])
-    ref = truth if truth is not None else prof_t
+    ref = truth if truth is not None else np.load(P / f"{name}_ours.npy")
     pk = s + int(np.argmax(ref[s:e + 1, [23, 24], 1].mean(1)))
-    poses = [("provided", prof_t[pk], RED)] + ([("truth", truth[pk], GREEN)] if truth is not None else [])
+    if truth is not None:
+        poses = [("provided", prof_t[pk], RED), ("truth", truth[pk], GREEN)]
+    else:                                  # 실제 영상은 정답이 없으니 내 결과(보너스)를 옆에
+        poses = [("provided", prof_t[pk], RED), ("ours", np.load(P / f"{name}_ours.npy")[pk], BLUE)]
     for i, (lab, Pz, c) in enumerate(poses):
         a = fig.add_subplot(gs[0, 2 + i])
         for u, v in CONN:
             a.plot([Pz[u, 0], Pz[v, 0]], [Pz[u, 1], Pz[v, 1]], color=c, lw=2.2)
         a.axhline(0, color="k", lw=1)
-        a.set_aspect("equal"); a.set_xlim(-.5, .5); a.set_ylim(-.05, 1.8)
+        a.set_aspect("equal")
+        allp = np.concatenate([p_[1] for p_ in poses])
+        cx = np.median(allp[:, 0])
+        a.set_xlim(cx - .8, cx + .8); a.set_ylim(-.05, max(1.8, allp[:, 1].max() + .1))
         a.set_xticks([]); a.spines["bottom"].set_visible(False); a.set_title(f"{lab}\n(jump peak)", fontsize=9)
         if i:
             a.set_yticks([])
     fig.savefig(out / "fig_provided.png", dpi=200, bbox_inches="tight"); plt.close(fig)
     print(f"→ {out}")
+
+
+def real_problems(name, info, raw, prof_t, t, air, fps, out):
+    """[2쪽, 실제 영상] 원본에서 찾은 문제 4가지: 떨림 / 3D 뼈 길이 변화 / 회전 중 다리 붕괴(2D) / 제공 코드 후 바닥 아래 뒤꿈치"""
+    z = np.load(ROOT / "data" / "raw_keypoints" / f"{name}.npz", allow_pickle=True)
+    img = z["image"][:len(t), :, :2].astype(float)
+    t0 = float(z["start_s"]) if "start_s" in z.files else 0.0
+    T = t + t0
+
+    def shade(ax):
+        for s, e in air:
+            ax.axvspan(T[s], T[e], color="#fbae40", alpha=0.35, lw=0)
+
+    fig, ax = plt.subplots(1, 4, figsize=(15, 3.0))
+    from postprocess import smooth
+    jit = np.linalg.norm(raw[:, 15] - smooth(raw[:, 15], fps), axis=1) * 100   # 원본 − 6Hz로 부드럽게 한 것 = 떨림
+    shade(ax[0]); ax[0].plot(T, jit, color=GRAY, lw=0.7)
+    ax[0].set_title("Jitter: left wrist, raw − smoothed [cm]")
+    sh = bone_lengths(raw)[:, LIMB_BONES.index((25, 27))] * 100
+    shade(ax[1]); ax[1].plot(T, sh, color=GRAY, lw=0.8)
+    ax[1].set_title(f"3D shin length [cm] (CV {sh.std() / sh.mean() * 100:.0f}%)")
+    leg2d = np.linalg.norm(img[:, [23, 24]].mean(1) - img[:, [27, 28]].mean(1), axis=1)
+    shade(ax[2]); ax[2].plot(T, leg2d, color=RED, lw=0.9)
+    ax[2].set_title("Spin: 2D leg length collapses [px]")
+    low = (raw[:, FOOT, 1] - raw[:, [31, 32], 1].min(1, keepdims=True)).min(1) * 100
+    shade(ax[3]); ax[3].fill_between(T, low, 0, where=low < 0, color=RED, alpha=.35, lw=0)
+    ax[3].plot(T, low, color=RED, lw=0.8); ax[3].axhline(0, color="k", lw=.8)
+    ax[3].set_title("Heel below floor after toe→0 [cm]")
+    for a in ax:
+        a.set_xlabel("video time [s]")
+    fig.tight_layout(); fig.savefig(out / "fig_problems_real.png", dpi=200); plt.close(fig)
 
 
 if __name__ == "__main__":

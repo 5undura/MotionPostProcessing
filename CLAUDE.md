@@ -100,12 +100,14 @@ MediaPipe world 좌표는 '엉덩이 중심이 원점'이라 바닥 개념이 �
         (처음엔 발목만 고정 → 뒤꿈치·발끝이 계속 흔들려 효과 없었음. 정지 판정 속도는 2Hz로 다시 부드럽게 해서 잼)
       · 가짜 데이터에 튀는 값(6%, ~15cm)과 다리의 느린 흔들림(0.4~1.5Hz, ~2cm)을 추가해 두 문제를 재현
       · 제공 코드는 복사본 대신 provided/ 파일을 그대로 불러와 실행 (viser 없으면 빈 모듈로 대체)
-- [x] PPT 초안(make_ppt.py → report/Assignment_3D_motiondata.pptx), 지금은 가짜 데이터 기준
-- [ ] 파이널 프로젝트 영상 촬영 → extract.py → 같은 스크립트로 PPT 재생성
+- [x] 실제 영상: 회오리 발차기 유튜브 튜토리얼 115~150초 (`tornado_clip`, 점프 4번). 접촉 판정 '실제 영상 모드' 추가 (`--ground-window 3`)
+- [x] PPT 재구성 (2026-11-26): 2·4쪽 = 실제 영상, 5쪽 = 실제 영상 표 + 가짜 데이터 검증 + 한계
+      만들기: `make_ppt.py tornado_clip synthetic_jump`
 - [ ] (보너스) Unity 캐릭터 영상
 
 ### 보고서 다시 만들기 (실제 영상이 생기면 <이름>만 바꿔서)
-`postprocess.py → evaluate.py → ablation.py <이름> → report_figs.py <이름> → make_ppt.py <이름>`
+`postprocess.py --only tornado_clip --ground-window 3 → evaluate.py → ablation.py tornado_clip --ground-window 3 → report_figs.py tornado_clip → make_ppt.py tornado_clip synthetic_jump`
+(가짜 데이터는 `--ground-window` 없이)
 - 표의 줄 순서: A3 떨림 제거 → A4 튀는 값 제거. 파이프라인 안에서는 튀는 값 제거가 필터 '앞'에서 돌지만,
   필터 없이 비교하면 떨림에 묻혀 효과가 안 보여서 표에서는 필터 다음 줄에 둠 (각 줄은 여전히 한 단계만 추가)
 
