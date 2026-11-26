@@ -1,0 +1,155 @@
+[
+ {
+  "id": "bmTVYlFzEyI",
+  "duration": 499.0,
+  "title": "Master The Roundhouse Kick (Taekwondo)",
+  "det": 0.81,
+  "full": 0.44,
+  "cuts": 0,
+  "seg": {
+   "start_s": 0.0,
+   "end_s": 31.2,
+   "length_s": 62.4,
+   "size": 0.71,
+   "cam_px": 23.4,
+   "jumps": null
+  }
+ },
+ {
+  "id": "PbMDd1GDnno",
+  "duration": 246.0,
+  "title": "Taekwondo Roundhouse Kick Tutorial",
+  "det": 0.5,
+  "full": 0.45,
+  "cuts": 0,
+  "seg": {
+   "start_s": 0.0,
+   "end_s": 0.0,
+   "length_s": 12.3,
+   "size": 0.81,
+   "cam_px": NaN,
+   "jumps": null
+  }
+ },
+ {
+  "id": "BZmIA4Sseco",
+  "duration": 77.0,
+  "title": "How to Do a Roundhouse Kick | Taekwondo Training",
+  "det": 0.42,
+  "full": 0.42,
+  "cuts": 1,
+  "seg": {
+   "start_s": 70.6,
+   "end_s": 70.6,
+   "length_s": 6.4,
+   "size": 0.71,
+   "cam_px": 9.8,
+   "jumps": null
+  }
+ },
+ {
+  "id": "C8rZzVGrfwI",
+  "duration": 383.0,
+  "title": "How to Roundhouse Kick | Martial Arts for Beginners",
+  "det": 0.75,
+  "full": 0.67,
+  "cuts": 0,
+  "seg": {
+   "start_s": 0.0,
+   "end_s": 0.0,
+   "length_s": 31.9,
+   "size": 0.44,
+   "cam_px": NaN,
+   "jumps": null
+  }
+ },
+ {
+  "id": "fWlibj8awtI",
+  "duration": 224.0,
+  "title": "Taekwondo Roundhouse Kick Tutorial | 태권도 돌려차기 | TaekwonWoo",
+  "det": 0.92,
+  "full": 0.54,
+  "cuts": 9,
+  "seg": null
+ },
+ {
+  "id": "dGQuQbhrFKo",
+  "duration": 56.0,
+  "title": "Taekwondo Basic Kick - Round House Tutorial",
+  "det": 0.4,
+  "full": 0.4,
+  "cuts": 0,
+  "seg": {
+   "start_s": 11.2,
+   "end_s": 11.2,
+   "length_s": 5.6,
+   "size": 0.4,
+   "cam_px": 8.8,
+   "jumps": null
+  }
+ },
+ {
+  "id": "8fIblMEcMec",
+  "duration": 53.0,
+  "title": "How to Roundhouse",
+  "det": 0.62,
+  "full": 0.5,
+  "cuts": 11,
+  "seg": {
+   "start_s": 26.5,
+   "end_s": 31.6,
+   "length_s": 6.1,
+   "size": 0.63,
+   "cam_px": 3.8,
+   "jumps": null
+  }
+ },
+ {
+  "id": "rERjXT_2xTo",
+  "duration": 413.0,
+  "title": "Taekwondo Roundhouse Kick Explained | Biomechanics & Technique",
+  "det": 0.88,
+  "full": 0.65,
+  "cuts": 28,
+  "seg": {
+   "start_s": 54.1,
+   "end_s": 78.7,
+   "length_s": 29.5,
+   "size": 0.6,
+   "cam_px": 3.7,
+   "jumps": null
+  }
+ },
+ {
+  "id": "CeLD84vV5S0",
+  "duration": 115.0,
+  "title": "Taekwondo Roundhouse Kick Tutorial",
+  "det": 0.86,
+  "full": 0.49,
+  "cuts": 13,
+  "seg": {
+   "start_s": 79.3,
+   "end_s": 101.1,
+   "length_s": 22.8,
+   "size": 0.58,
+   "cam_px": 6.1,
+   "jumps": null
+  }
+ },
+ {
+  "id": "YANw1yTjDeY",
+  "duration": 529.0,
+  "title": "Taekwondo Roundhouse Kick/Full Turning Kick Tutorial | GNT How to",
+  "det": 0.99,
+  "full": 0.79,
+  "cuts": 3,
+  "seg": {
+   "start_s": 222.5,
+   "end_s": 370.8,
+   "length_s": 153.3,
+   "size": 0.56,
+   "cam_px": 1.8,
+   "jumps": null
+  }
+ }
+]

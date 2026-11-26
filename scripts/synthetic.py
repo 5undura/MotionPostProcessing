@@ -5,7 +5,9 @@
   - 다리는 허벅지·정강이 길이가 고정된 2관절로 움직임 (무릎은 삼각형 공식으로 계산)
   - 공중에서는 몸이 중력 포물선을 따라감 → 정답 최고 높이 = g·T²/8
 MediaPipe가 줄 법한 '관측' 데이터로 바꾸기:
-  - world 좌표: 엉덩이 중심을 원점으로 옮김 (= 실제 높이 정보 사라짐) + 떨림 1cm + 가끔 튀는 값
+  - world 좌표: 엉덩이 중심을 원점으로 옮김 (= 실제 높이 정보 사라짐) + 떨림 1cm
+               + 가끔 튀는 값 (6% 프레임에서 팔다리 관절 하나가 ~15cm 튐: MediaPipe가 가끔 관절을 놓치는 현상)
+               + 다리마다 느린 흔들림 (0.4~1.5Hz, ~2cm: 필터로 안 지워져서 디딘 발이 미끄러지는 원인)
                + 팔다리 길이가 프레임마다 ±3% 변함 + 카메라 기울기 4°
   - 2D 화면 좌표: 정면 고정 카메라 (1m = 400px) + 1.5px 떨림
   - 사람이 안 잡힌 프레임: 몇 군데 비움
@@ -69,10 +71,19 @@ def main(seed=0):
         bend(10, D_STAND, D_CROUCH); bend(6, D_CROUCH, D_STAND); flight(t_air)
         bend(6, D_STAND, D_CROUCH); bend(10, D_CROUCH, D_STAND); hold(20)
 
+    T = len(plan)
+    tt = np.arange(T) / FPS
+    drift = np.zeros((T, 2, 3))                          # 다리(왼/오른) × xyz 느린 흔들림
+    for leg in range(2):
+        for c in (0, 2):                                 # 수평 방향(x, z)만
+            for _ in range(3):
+                f, ph = rng.uniform(0.4, 1.5), rng.uniform(0, 2 * np.pi)
+                drift[:, leg, c] += 0.012 * np.sin(2 * np.pi * f * tt + ph)
     truth, world_obs, image = [], [], []
+    spikes = np.zeros((T, 33), bool)                     # 정답: 어느 프레임·관절이 튀었나
     tilt = np.radians(4.0)
     Rz = np.array([[np.cos(tilt), -np.sin(tilt), 0], [np.sin(tilt), np.cos(tilt), 0], [0, 0, 1]])
-    for d, lift, fwd in plan:
+    for i, (d, lift, fwd) in enumerate(plan):
         rel = body(d, fwd)
         hip_h = d + FOOT_H + lift                       # 바닥(y=0) 기준 엉덩이 높이
         true = rel + [0, hip_h, 0]
@@ -82,8 +93,12 @@ def main(seed=0):
             if c >= 13:
                 obs[c] *= 1 + rng.normal(0, 0.03)
         obs += rng.normal(0, 0.01, obs.shape)
-        if rng.random() < 0.05:
-            obs[rng.integers(11, 33)] += rng.normal(0, 0.04, 3)
+        for leg in range(2):                            # 무릎 아래(무릎·발목·뒤꿈치·발끝)에 느린 흔들림
+            obs[[25 + leg, 27 + leg, 29 + leg, 31 + leg]] += drift[i, leg] * np.array([[0.5], [1], [1], [1]])
+        if rng.random() < 0.06:                         # 튀는 값
+            j = rng.integers(13, 33)
+            obs[j] += rng.normal(0, 0.15 / np.sqrt(3), 3)
+            spikes[i, j] = True
         world_obs.append(obs @ Rz.T)
         px = np.column_stack([640 + 400 * true[:, 0], 650 - 400 * true[:, 1], 400 * true[:, 2], np.ones(33)])
         px[:, :2] += rng.normal(0, 1.5, (33, 2))
@@ -103,6 +118,7 @@ def main(seed=0):
     np.savez(ROOT / "data" / "raw_keypoints" / "synthetic_jump.npz", data=np.array(rows),
              image=image.astype(np.float32), fps=FPS, width=1280, height=720, total_frames=len(plan))
     np.save(ROOT / "data" / "synthetic" / "synthetic_jump_truth.npy", truth)
+    np.save(ROOT / "data" / "synthetic" / "synthetic_jump_spikes.npy", spikes)
     print(f"synthetic_jump: {len(plan)} frames, 빈 프레임 {sorted(missing)}, "
           f"정답 최고 높이 {G * 0.40 ** 2 / 8 * 100:.1f}cm / {G * 0.45 ** 2 / 8 * 100:.1f}cm")
 

@@ -1,0 +1,132 @@
+[
+ {
+  "id": "rDAIlfTFDqU",
+  "duration": 86.0,
+  "title": "How to Do a Front Kick | Taekwondo Training",
+  "det": 0.87,
+  "full": 0.53,
+  "cuts": 3,
+  "seg": {
+   "start_s": 39.5,
+   "end_s": 46.5,
+   "length_s": 7.9,
+   "size": 0.81,
+   "cam_px": 9.9,
+   "jumps": null
+  }
+ },
+ {
+  "id": "HbwytHgSwkY",
+  "duration": 128.0,
+  "title": "Taekwondo Basic Kick - Front Kick Tutorial",
+  "det": 0.3,
+  "full": 0.1,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "AL09XBAL4i8",
+  "duration": 201.0,
+  "title": "Taekwondo Front Kick Tutorial (taekwonwoo) 태권도 앞차기",
+  "det": 0.38,
+  "full": 0.38,
+  "cuts": 0,
+  "seg": {
+   "start_s": 0.0,
+   "end_s": 0.0,
+   "length_s": 25.1,
+   "size": 0.61,
+   "cam_px": NaN,
+   "jumps": null
+  }
+ },
+ {
+  "id": "9Uqd14iddp8",
+  "duration": 63.0,
+  "title": "Taekwondo Poomsae Front kick Tutorial",
+  "det": 0.9,
+  "full": 0.9,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "D01r29wCzwI",
+  "duration": 437.0,
+  "title": "Taekwondo Front Snap Kick Tutorial | GNT How to",
+  "det": 0.99,
+  "full": 0.91,
+  "cuts": 2,
+  "seg": {
+   "start_s": 265.1,
+   "end_s": 417.4,
+   "length_s": 157.1,
+   "size": 0.63,
+   "cam_px": 2.5,
+   "jumps": null
+  }
+ },
+ {
+  "id": "l8m06qzbQPo",
+  "duration": 253.0,
+  "title": "Front Snap Kick - Taekwon-Do Lesson #2",
+  "det": 0.5,
+  "full": 0.45,
+  "cuts": 2,
+  "seg": {
+   "start_s": 164.4,
+   "end_s": 189.8,
+   "length_s": 37.9,
+   "size": 0.71,
+   "cam_px": 13.8,
+   "jumps": null
+  }
+ },
+ {
+  "id": "lq5NkYgVprQ",
+  "duration": 522.0,
+  "title": "Taekwondo Fundamentals: Front kick",
+  "det": 0.67,
+  "full": 0.61,
+  "cuts": 0,
+  "seg": {
+   "start_s": 261.0,
+   "end_s": 290.0,
+   "length_s": 58.0,
+   "size": 0.37,
+   "cam_px": 10.3,
+   "jumps": null
+  }
+ },
+ {
+  "id": "8obsO7lOkoM",
+  "duration": 1445.0,
+  "title": "How to KICK in Taekwondo (Beginner Guide)",
+  "det": 0.98,
+  "full": 0.68,
+  "cuts": 11,
+  "seg": {
+   "start_s": 69.3,
+   "end_s": 148.5,
+   "length_s": 89.1,
+   "size": 0.63,
+   "cam_px": 19.1,
+   "jumps": null
+  }
+ },
+ {
+  "id": "Fm79KIjEWnk",
+  "duration": 203.0,
+  "title": "How to Learn Front Kick Ap Chagi in 3 minutes #taekwondokicks #taekwondo #taekwondotechniques #tkd",
+  "det": 0.93,
+  "full": 0.77,
+  "cuts": 3,
+  "seg": {
+   "start_s": 77.6,
+   "end_s": 125.4,
+   "length_s": 49.8,
+   "size": 0.61,
+   "cam_px": 1.5,
+   "jumps": null
+  }
+ }
+]

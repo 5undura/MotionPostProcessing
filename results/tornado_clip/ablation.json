@@ -1,0 +1,169 @@
+{
+ "fps": 60.0,
+ "flights_s": [
+  0.333,
+  0.333,
+  0.25,
+  0.483
+ ],
+ "physics_cm": [
+  13.6,
+  13.6,
+  7.7,
+  28.6
+ ],
+ "rows": {
+  "A0 raw": {
+   "jerk": 754.95,
+   "jitter_ms2": 74.51,
+   "spike_ms2": 2888.63,
+   "slide_cms": 64.31,
+   "bone_cv_pct": 17.76,
+   "tilt_deg": 10.33
+  },
+  "A1 provided": {
+   "jerk": 814.85,
+   "jitter_ms2": 80.37,
+   "spike_ms2": 2972.42,
+   "slide_cms": 64.31,
+   "bone_cv_pct": 17.96,
+   "tilt_deg": 10.33,
+   "skate_pct": 54.1,
+   "clamp_pct": 6.75,
+   "jump_cm": [
+    6.8,
+    6.7,
+    6.2,
+    3.0
+   ]
+  },
+  "A2 +gap/heel": {
+   "jerk": 815.69,
+   "jitter_ms2": 80.43,
+   "spike_ms2": 2985.97,
+   "slide_cms": 64.31,
+   "bone_cv_pct": 17.76,
+   "tilt_deg": 10.33,
+   "skate_pct": 53.56,
+   "clamp_pct": 0.0,
+   "jump_cm": [
+    6.8,
+    6.7,
+    6.2,
+    3.0
+   ]
+  },
+  "A3 +smooth": {
+   "jerk": 58.41,
+   "jitter_ms2": 15.49,
+   "spike_ms2": 398.58,
+   "slide_cms": 44.32,
+   "bone_cv_pct": 17.86,
+   "tilt_deg": 10.32,
+   "skate_pct": 48.75,
+   "clamp_pct": 0.0,
+   "jump_cm": [
+    4.6,
+    6.3,
+    5.5,
+    0.6
+   ]
+  },
+  "A4 +outlier": {
+   "jerk": 52.32,
+   "jitter_ms2": 14.56,
+   "spike_ms2": 358.66,
+   "slide_cms": 44.46,
+   "bone_cv_pct": 17.79,
+   "tilt_deg": 10.34,
+   "skate_pct": 48.75,
+   "clamp_pct": 0.0,
+   "jump_cm": [
+    4.4,
+    6.3,
+    5.5,
+    -2.1
+   ]
+  },
+  "A5 +bones": {
+   "jerk": 70.52,
+   "jitter_ms2": 16.21,
+   "spike_ms2": 532.74,
+   "slide_cms": 44.1,
+   "bone_cv_pct": 0.0,
+   "tilt_deg": 10.11,
+   "skate_pct": 48.36,
+   "clamp_pct": 0.0,
+   "jump_cm": [
+    4.8,
+    4.9,
+    1.9,
+    2.7
+   ]
+  },
+  "A6 +level": {
+   "jerk": 68.37,
+   "jitter_ms2": 16.1,
+   "spike_ms2": 536.46,
+   "slide_cms": 43.68,
+   "bone_cv_pct": 0.0,
+   "tilt_deg": 0.89,
+   "skate_pct": 42.96,
+   "clamp_pct": 0.0,
+   "jump_cm": [
+    5.6,
+    5.2,
+    1.1,
+    2.4
+   ]
+  },
+  "A7 +footlock": {
+   "jerk": 73.08,
+   "jitter_ms2": 16.29,
+   "spike_ms2": 536.46,
+   "slide_cms": 34.79,
+   "bone_cv_pct": 0.0,
+   "tilt_deg": 0.71,
+   "skate_pct": 34.77,
+   "clamp_pct": 0.0,
+   "jump_cm": [
+    5.6,
+    5.2,
+    1.1,
+    2.4
+   ]
+  },
+  "A8 +flight": {
+   "jerk": 108.82,
+   "jitter_ms2": 18.52,
+   "spike_ms2": 966.31,
+   "slide_cms": 34.79,
+   "bone_cv_pct": 0.0,
+   "tilt_deg": 0.71,
+   "skate_pct": 33.0,
+   "clamp_pct": 0.0,
+   "jump_cm": [
+    29.2,
+    47.1,
+    16.6,
+    36.9
+   ]
+  },
+  "A9 +ballistic": {
+   "jerk": 115.11,
+   "jitter_ms2": 19.04,
+   "spike_ms2": 1170.15,
+   "slide_cms": 34.79,
+   "bone_cv_pct": 0.0,
+   "tilt_deg": 0.71,
+   "skate_pct": 32.99,
+   "clamp_pct": 0.0,
+   "jump_cm": [
+    28.5,
+    45.0,
+    16.4,
+    38.3
+   ]
+  }
+ }
+}
