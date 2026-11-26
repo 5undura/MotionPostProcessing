@@ -94,6 +94,9 @@ def picture(slide, path, x, y, w=None, h=None):
 
 
 # ------------------------------------------------------------------ 슬라이드
+AUTHOR = "하지운 20225184"
+
+
 def jumps(r):
     return " / ".join(f"{v:.0f}" for v in r.get("jump_cm", []))
 
@@ -111,6 +114,8 @@ def main(name, synth):
     det = float(np.isfinite(z["image"][:, 0, 0]).mean() * 100)
 
     prs = Presentation(ROOT / "report" / "template.pptx")
+    # 1쪽 표지: 이름·학번 (제목 아래)
+    text(prs.slides[0], 0.74, 4.45, 6.0, 0.5, [[(AUTHOR, {"bold": True, "size": 20, "color": WHITE})]])
     s2, s3, s4, s5 = (prs.slides[i] for i in (1, 2, 3, 4))
     for s in (s2, s3, s4, s5):
         clear_body(s)
