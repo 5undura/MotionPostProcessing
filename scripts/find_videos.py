@@ -32,12 +32,12 @@ HEAD = [0, 27, 28, 29, 30, 31, 32]      # 코, 발목, 뒤꿈치, 발끝
 
 
 def search(query, n):
-    out = subprocess.run(YTDLP + ["--flat-playlist", "--print", "%(id)s\t%(duration)s\t%(title)s",
+    out = subprocess.run(YTDLP + ["--flat-playlist", "--print", "%(id)s\t%(duration)s\t%(channel)s\t%(title)s",
                                   f"ytsearch{n}:{query}"], capture_output=True, text=True, timeout=300)
     rows = []
     for line in out.stdout.strip().splitlines():
-        vid, dur, title = line.split("\t", 2)
-        rows.append(dict(id=vid, duration=float(dur) if dur not in ("NA", "None") else 0, title=title))
+        vid, dur, ch, title = line.split("\t", 3)
+        rows.append(dict(id=vid, duration=float(dur) if dur not in ("NA", "None") else 0, channel=ch, title=title))
     return rows
 
 
@@ -179,6 +179,8 @@ def main():
     ap.add_argument("--query", required=True)
     ap.add_argument("--n", type=int, default=8)
     ap.add_argument("--max-sec", type=int, default=240, help="영상 앞부분 몇 초까지만 받을지")
+    ap.add_argument("--max-dur", type=float, default=None, help="이보다 긴 영상은 건너뜀 (긴 영상은 미리보기가 성겨서 판단 불가)")
+    ap.add_argument("--append", action="store_true", help="기존 결과에 이어 붙이기 (같은 영상은 건너뜀)")
     ap.add_argument("--storyboard", action="store_true",
                     help="영상 대신 미리보기 썸네일(약 2초에 1장)로 검사. 클라우드 서버처럼 다운로드가 막힌 곳용")
     a = ap.parse_args()
@@ -186,14 +188,20 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     out_dir = ROOT / "results" / "video_search"
     out_dir.mkdir(parents=True, exist_ok=True)
-    rows = []
+    jpath = out_dir / f"{a.cls}.json"
+    rows = json.load(open(jpath)) if a.append and jpath.exists() else []
+    seen = {r["id"] for r in rows}
     for v in search(a.query, a.n):
+        if v["id"] in seen or (a.max_dur and v["duration"] > a.max_dur):
+            continue
+        seen.add(v["id"])
         if a.storyboard:
             tiles = storyboard_frames(v["id"], folder)
             if not tiles:
                 print(f"[fail] {v['id']} 미리보기 없음")
                 continue
             sfps = len(tiles) / max(v["duration"], 1)
+            v["sec_per_frame"] = round(1 / sfps, 1)            # 미리보기 간격. 3초보다 크면 구간 판단을 믿기 어려움
             rec = analyze_frames(tiles, sfps)
             seg = best_segment(rec, sfps, min_size=0.35, max_cam=25.0)
             if seg:
@@ -218,11 +226,11 @@ def main():
         rows.append(row)
         print(f"[{a.cls}] {v['id']} det {row['det']:.0%} full {row['full']:.0%} cuts {row['cuts']} best {seg} | {v['title'][:50]}")
     json.dump(rows, open(out_dir / f"{a.cls}.json", "w"), indent=1, ensure_ascii=False)
-    md = ["| id | 제목 | 사람 검출 | 전신 | 컷 수 | 가장 긴 좋은 구간 | 길이(s) | 사람 크기 | 카메라 움직임(px/s) | 점프 |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+    md = ["| id | 채널 | 제목 | 미리보기 간격(s) | 사람 검출 | 전신 | 컷 수 | 가장 긴 좋은 구간 | 길이(s) | 사람 크기 | 카메라 움직임(px/s) | 점프 |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in sorted(rows, key=lambda r: -(r["seg"] or {}).get("length_s", 0)):
         s = r["seg"] or {}
-        md.append(f"| [{r['id']}](https://youtu.be/{r['id']}) | {r['title'][:40]} | {r['det']:.0%} | {r['full']:.0%} | {r['cuts']} | "
+        md.append(f"| [{r['id']}](https://youtu.be/{r['id']}) | {r.get('channel', '')[:20]} | {r['title'][:40]} | {r.get('sec_per_frame', '-')} | {r['det']:.0%} | {r['full']:.0%} | {r['cuts']} | "
                   f"{s.get('start_s', '-')}~{s.get('end_s', '-')}s | {s.get('length_s', 0)} | {s.get('size', '-')} | "
                   f"{s.get('cam_px', '-')} | {s.get('jumps', '-')} |")
     open(out_dir / f"{a.cls}.md", "w").write("\n".join(md) + "\n")
