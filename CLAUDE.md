@@ -7,7 +7,7 @@ AI & Machine Learning 2026-2, 11주차 PPT 71~72쪽. 파이널 프로젝트(→ 
 2. **코드 수정**: `p1_2_post_processing.py`를 고쳐 **나만의 후처리 방법**을 구현한다. 어디를 왜 고쳤는지 설명한다.
 3. **결과 평가**: 원본과 개선된 모션을 비교한다. 개선됐는지, 남은 한계는 무엇인지 논의한다.
 
-→ 강의록(9·11·12·13주차)에서 뽑은 요구사항 정리: `docs/course_requirements.md`
+→ 진행 상황·남은 일: `docs/progress.md` / 강의록 요구사항 정리: `docs/course_requirements.md` / 시행착오: `docs/devlog.md`
   (핵심: 9주차 의도는 '후처리 결과 = 정답(target) 데이터', 12주차엔 그 `_target.npy`가 파이널 분류기 입력)
 
 ### 공식 과제 문구 (Assignment 02, 2026-11-20 확인)
