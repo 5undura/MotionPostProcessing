@@ -125,10 +125,11 @@ def metrics(seq, fps, standing, flights, truth, flight_mask, feet_c, floor=True,
     return {k: (round(v, 2) if isinstance(v, float) else [round(x, 1) for x in v]) for k, v in m.items()}
 
 
-def run(name):
+def run(name, ground_window=None):
     npz = pp.RAW_DIR / f"{name}.npz"
     z = np.load(npz, allow_pickle=True)
     fps = float(z["fps"])
+    pp.CONTACT.update(window_s=ground_window, fps=fps)
     frames, world = pp.provided_load(npz)
     t, raw, img, _ = pp.fill_gaps(frames, world, z["image"])
     truth_p = ROOT / "data" / "synthetic" / f"{name}_truth.npy"
@@ -250,4 +251,6 @@ def plot_hip(t, seqs, truth, flights, path):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("name", nargs="?", default="synthetic_jump")
-    run(ap.parse_args().name)
+    ap.add_argument("--ground-window", type=float, default=None)
+    a = ap.parse_args()
+    run(a.name, a.ground_window)
