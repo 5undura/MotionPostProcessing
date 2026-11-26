@@ -8,7 +8,7 @@
 | A5 +bones | 70.52 | 48.36 |
 | A6 +level | 68.37 | 42.96 |
 | A7 +footlock | 73.08 | 34.77 |
-| A8 +flight | 113.75 | 33.0 |
-| A9 +ballistic | 123.07 | 32.99 |
+| A8 +flight | 108.82 | 33.0 |
+| A9 +ballistic | 115.11 | 32.99 |
 
-jump reference: physics g·T²/8 = [13.6, 13.6, 7.7, 8.7, 28.6] cm
+jump reference: physics g·T²/8 = [13.6, 13.6, 7.7, 28.6] cm

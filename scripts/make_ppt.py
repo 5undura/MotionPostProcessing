@@ -2,9 +2,12 @@
 교수님 PPT 템플릿(report/template.pptx)의 2~5쪽을 결과로 채운다 → report/Assignment_3D_motiondata.pptx
 숫자는 results/<이름>/metrics.json, ablation.json 에서 읽으므로, 실제 영상으로 다시 돌리면 그대로 갱신된다.
 (순서: postprocess.py → evaluate.py → ablation.py → report_figs.py → make_ppt.py)
-사용: python make_ppt.py synthetic_jump
+사용: python make_ppt.py tornado_clip synthetic_jump
+  첫 번째 = 실제 영상(본문), 두 번째 = 정답이 있는 가짜 데이터(검증용)
 """
 import json
+
+import numpy as np
 import sys
 from pathlib import Path
 
@@ -91,62 +94,61 @@ def picture(slide, path, x, y, w=None, h=None):
 
 
 # ------------------------------------------------------------------ 슬라이드
-def main(name):
-    res = ROOT / "results" / name
-    M = json.load(open(res / "metrics.json"))
-    A = json.load(open(res / "ablation.json"))
-    R = A["rows"]
+def jumps(r):
+    return " / ".join(f"{v:.0f}" for v in r.get("jump_cm", []))
+
+
+def main(name, synth):
+    res, sres = ROOT / "results" / name, ROOT / "results" / synth
+    A, SA = json.load(open(res / "ablation.json")), json.load(open(sres / "ablation.json"))
+    R, SR = A["rows"], SA["rows"]
     info = json.load(open(ROOT / "data" / "processed" / f"{name}_info.json"))
-    synthetic = "truth_jump_cm" in A
-    truth_j = A.get("truth_jump_cm", A["physics_cm"])
-    ref_word = "정답" if synthetic else "물리식 g·T²/8"
+    z = np.load(ROOT / "data" / "raw_keypoints" / f"{name}.npz", allow_pickle=True)
+    src = str(z["source"]) if "source" in z.files else name
+    t0 = float(z["start_s"]) if "start_s" in z.files else 0.0
+    vid = src.split("_")[-1]
+    dur, fps = len(info["frames"]) / info["fps"], info["fps"]
+    det = float(np.isfinite(z["image"][:, 0, 0]).mean() * 100)
 
     prs = Presentation(ROOT / "report" / "template.pptx")
     s2, s3, s4, s5 = (prs.slides[i] for i in (1, 2, 3, 4))
     for s in (s2, s3, s4, s5):
         clear_body(s)
 
-    # ---------- 2쪽: 데이터 + 문제 찾기
-    dur = len(info["frames"]) / info["fps"]
-    if synthetic:
-        data_line = [("데이터  ", {"bold": True, "color": BLUE}),
-                     (f"스쿼트 + 점프 2회, {dur:.1f}초 @ {info['fps']:.0f}fps. 정답을 아는 가짜 데이터에 MediaPipe 같은 오차"
-                      f"(떨림, 튀는 값, 뼈 길이 ±3%, 다리의 느린 흔들림, 카메라 기울기 4°, 빈 프레임 {info['filled_frames']}개)를 넣음. "
-                      "파이널 프로젝트 영상도 같은 스크립트로 그대로 처리.", {})]
-    else:
-        data_line = [("데이터  ", {"bold": True, "color": BLUE}),
-                     (f"{info['source']}: {dur:.1f}초 @ {info['fps']:.0f}fps, 빈 프레임 {info['filled_frames']}개", {})]
-    text(s2, 0.5, 1.4, 12.33, 0.75, [
+    # ---------- 2쪽: 데이터 + 문제 찾기 (실제 영상)
+    text(s2, 0.5, 1.35, 12.33, 0.75, [
+        [("데이터  ", {"bold": True, "color": BLUE}),
+         (f"파이널 프로젝트 클래스 '회오리(점프) 발차기' 튜토리얼 영상 (youtu.be/{vid}), 고정 카메라 구간 "
+          f"{t0:.0f}~{t0 + dur:.0f}초 ({dur:.0f}초, {fps:.0f}fps, {len(info['frames'])}프레임), 사람 검출 {det:.1f}%", {})],
         [("추출  ", {"bold": True, "color": BLUE}),
-         ("scripts/extract.py (MediaPipe Pose): 프레임마다 관절 33개의 3D world 좌표 [m, 원점 = 엉덩이 중심] "
-          "+ 2D 화면 좌표 [px] 저장", {})], data_line], size=13)
-    picture(s2, res / "report" / "fig_problems.png", 0.5, 2.2, w=12.33)
-    raw = M["raw"]
-    rows = [["#", "찾은 문제", "원인", "raw에서 측정한 값"],
-            ["P1", "바닥 없음, 점프 높이 사라짐", "world 좌표는 엉덩이가 항상 원점", "모든 프레임 엉덩이 y = 0"],
-            ["P2", "떨림, 가끔 튀는 값", "프레임마다 따로 추정, 가끔 관절을 놓침", f"관절 가속도 {raw['jitter_ms2']:.1f} m/s²"],
-            ["P3", "뼈 길이가 계속 변함", "3D 깊이 추정 오차", f"뼈 길이 변동계수 {raw['bone_cv_pct']:.1f}%"],
-            ["P4", "몸이 기울어짐", "카메라가 수평이 아님", f"서 있을 때 {R['A0 raw']['tilt_deg']:.1f}°"],
-            ["P5", "빈 프레임 누락", "제공 코드가 빈 프레임을 건너뜀", f"{info['filled_frames']}프레임 → 시간이 건너뜀"],
-            ["P6", "디딘 발이 미끄러짐", "발 위치가 프레임마다 조금씩 흔들림", f"닿은 발 수평 속도 {R['A0 raw']['slide_cms']:.0f} cm/s"]]
-    table(s2, 0.5, 5.25, 12.33, rows, [0.5, 3.4, 4.6, 3.83], size=10, row_h=0.28)
+         ("scripts/extract.py (MediaPipe Pose 0.10.21): 관절 33개 3D world 좌표[m, 원점 = 엉덩이] + 2D 화면 좌표[px]. "
+          "주황 = 점프로 판정된 4번", {})]], size=12)
+    picture(s2, res / "report" / "fig_problems_real.png", 0.5, 2.15, w=12.33)
+    a0 = R["A0 raw"]
+    rows = [["#", "찾은 문제", "원인", "이 영상에서 잰 값"],
+            ["P1", "바닥 없음 → 점프 높이 정보 없음", "world 좌표는 엉덩이가 항상 원점", "모든 프레임 엉덩이 y ≈ 0"],
+            ["P2", "떨림, 가끔 튀는 값", "프레임마다 따로 추정", f"관절 가속도 {a0['jitter_ms2']:.1f} m/s², 상위 0.1% {a0['spike_ms2']:.0f}"],
+            ["P3", "뼈 길이가 계속 변함", "3D 깊이 추정 오차", f"뼈 길이 변동계수 평균 {a0['bone_cv_pct']:.1f}%"],
+            ["P4", "몸이 기울어짐", "카메라가 위에서 내려다봄", f"서 있을 때 {a0['tilt_deg']:.1f}°"],
+            ["P6", "디딘 발이 미끄러짐", "발 위치가 프레임마다 흔들림", f"닿은 발 수평 속도 {a0['slide_cms']:.0f} cm/s"],
+            ["P7", "회전할 때 다리를 놓침", "몸이 돌며 두 다리가 겹침", "화면 속 다리 185 → 30px (점프 4번 중 3번)"]]
+    table(s2, 0.5, 4.8, 12.33, rows, [0.5, 3.3, 3.7, 4.83], size=10, row_h=0.29)
 
     # ---------- 3쪽: 후처리 방법
     box(s3, 0.5, 1.45, 5.0, 5.65, TINT)
     text(s3, 0.75, 1.65, 4.6, 0.4, [[("필수: 제공된 후처리 방법", {"bold": True, "color": BLUE, "size": 17})]])
     text(s3, 0.75, 2.05, 4.6, 0.3, ["p1_2_post_processing.py (수정 없이 그대로 불러와 실행)"], size=11, color=MUTED)
-    code = box(s3, 0.75, 2.45, 4.5, 1.05, WHITE)
+    box(s3, 0.75, 2.45, 4.5, 1.05, WHITE)
     text(s3, 0.9, 2.55, 4.3, 1.1, [
         "foot_y = min(y[31], y[32])  # 발끝", "y = y - foot_y  # 매 프레임", "y = max(y, 0)   # 0 아래 자르기"],
         size=12, font="Courier New")
     text(s3, 0.75, 3.75, 4.6, 3.2, [
         [("+ ", {"bold": True, "color": GREEN}), ("바닥이 생김: 발이 y = 0 위에 섬", {})],
-        [("+ ", {"bold": True, "color": GREEN}), ("발이 땅에 닿아 있을 땐 정확 (스쿼트로 내려가는 것도 맞게 표현)", {})],
+        [("+ ", {"bold": True, "color": GREEN}), ("발이 땅에 닿아 있을 땐 정확", {})],
         [("− ", {"bold": True, "color": RED}), ("공중에서도 몸을 바닥으로 끌어내림 → 점프가 사라짐 (P1)", {})],
         [("− ", {"bold": True, "color": RED}), ("발끝만 기준: 뒤꿈치가 0 아래로 → 잘려서 발 모양이 찌그러짐", {})],
-        [("− ", {"bold": True, "color": RED}), ("떨림·튀는 값·뼈 길이·기울기·빈 프레임·발 미끄러짐은 그대로 (P2–P6)", {})]],
+        [("− ", {"bold": True, "color": RED}), ("떨림·뼈 길이·기울기·발 미끄러짐은 그대로 (P2–P6)", {})]],
         size=14)
-
     text(s3, 5.9, 1.5, 6.9, 0.4, [[("보너스: 직접 만든 후처리  ", {"bold": True, "color": BLUE, "size": 17}),
                                    ("scripts/postprocess.py", {"color": MUTED, "size": 11})]])
     steps = [("빈 프레임 보간", "건너뛰지 않고 앞뒤 프레임으로 선형 보간", "P5"),
@@ -155,7 +157,7 @@ def main(name):
              ("뼈 길이 고정", "뼈마다 영상 전체 중앙값 길이로, 방향은 유지", "P3"),
              ("기울기 보정", "서 있을 때 '발 → 엉덩이'가 정확히 위(+y)가 되게 회전", "P4"),
              ("디딘 발 고정", "닿아서 멈춘 발은 제자리에 고정, 무릎은 IK로 다시 계산", "P6"),
-             ("발 접촉 기반 높이", "닿음: 최저 발 관절 = 0 (자르기 없음) / 공중: 화면에서 잰 높이", "P1")]
+             ("발 접촉 기반 높이", "발이 멈췄거나 바닥선 근처면 '닿음' → 최저 발 = 0 / 공중: 화면에서 잰 높이", "P1")]
     for i, (title, desc, fix) in enumerate(steps):
         y = 1.98 + i * 0.66
         c = box(s3, 5.9, y + 0.07, 0.42, 0.42, BLUE, MSO_SHAPE.OVAL)
@@ -170,19 +172,18 @@ def main(name):
         r = tf.paragraphs[0].add_run(); r.text = fix
         r.font.size, r.font.bold, r.font.color.rgb = Pt(11), True, RED
     text(s3, 5.9, 6.7, 6.9, 0.5, [
-        "참고한 구조: 보간·Butterworth 6Hz·뼈 길이 고정 = FreeMoCap/Pose2Sim 표준, 튀는 값 = Pose2Sim, 발 접촉 = WHAM·PhysCap",
+        "참고: 보간·Butterworth 6Hz·뼈 길이 고정 = FreeMoCap/Pose2Sim 표준, 튀는 값 = Pose2Sim, 발 접촉 = WHAM·PhysCap",
         "모든 단계는 --no-outlier, --no-footlock 등으로 끌 수 있음 → 한 단계씩 바꾸는 실험 (5쪽)"], size=10, color=MUTED)
 
-    # ---------- 4쪽: 필수 비교 raw vs provided
-    P = R["A1 provided"]   # 5쪽 표와 같은 숫자를 쓰도록 ablation.json에서
-    jit_up = (R["A1 provided"]["jitter_ms2"] / R["A0 raw"]["jitter_ms2"] - 1) * 100
-    stats = [(f"{R['A1 provided']['jump_cm'][0]:.1f} cm",
-              f"제공 코드 적용 후 점프 높이 ({ref_word} {truth_j[0]:.1f} cm) → 체공이 사라짐"),
+    # ---------- 4쪽: 필수 비교 raw vs provided (실제 영상)
+    p1, a8 = R["A1 provided"], R["A8 +flight"]
+    jit_up = (p1["jitter_ms2"] / a0["jitter_ms2"] - 1) * 100
+    pj = p1["jump_cm"]
+    stats = [(f"{min(pj):.0f}~{max(pj):.0f} cm",
+              f"제공 코드가 남긴 점프 높이 (점프 4번). 체공이 바닥으로 눌림 (내 방법: {min(a8['jump_cm']):.0f}~{max(a8['jump_cm']):.0f} cm)"),
              (f"+{jit_up:.0f} %",
-              f"떨림 {R['A0 raw']['jitter_ms2']:.1f} → {R['A1 provided']['jitter_ms2']:.1f} m/s²: 매 프레임 몸 전체를 옮겨서 "
-              "발의 떨림이 모든 관절로 퍼짐"),
-             (f"{R['A1 provided']['clamp_pct']:.1f} %",
-              "뒤꿈치·발끝 값이 바닥 아래 → 0으로 잘려 발 모양이 찌그러짐")]
+              f"떨림 {a0['jitter_ms2']:.1f} → {p1['jitter_ms2']:.1f} m/s²: 매 프레임 몸 전체를 옮겨서 발의 떨림이 모든 관절로 퍼짐"),
+             (f"{p1['clamp_pct']:.1f} %", "뒤꿈치·발끝 값이 바닥 아래 → 0으로 잘려 발 모양이 찌그러짐")]
     for i, (big, lab) in enumerate(stats):
         x = 0.5 + i * 4.19
         box(s4, x, 1.45, 3.95, 1.3, REDTINT)
@@ -190,58 +191,54 @@ def main(name):
         text(s4, x + 0.2, 2.1, 3.6, 0.6, [lab], size=11)
     picture(s4, res / "report" / "fig_provided.png", 0.5, 2.95, h=3.3)
     vx = 0.5 + 3.3 * 2006 / 710 + 0.3
-    vw = 12.83 - vx
-    verdict = [[("적용 전 → 후 (같은 입력)", {"bold": True, "color": BLUE, "size": 15})],
-               [("잘 되는 것: ", {"bold": True, "color": GREEN}),
-                ("서 있기·스쿼트는 정답을 잘 따라감" + (f" (전체 엉덩이 오차 {P['hip_rmse_cm']:.1f} cm)" if synthetic else ""), {})],
-               [("안 되는 것: ", {"bold": True, "color": RED}),
-                ("점프 중에도 발이 바닥에 붙어 있음" + (f" (공중 엉덩이 오차 {P['hip_rmse_flight_cm']:.1f} cm)" if synthetic else ""), {})],
-               [("원인: ", {"bold": True}),
-                ("world 좌표엔 몸 전체의 높이 정보가 없고, 코드는 매 프레임 발이 바닥에 닿아 있다고 가정함", {})]]
-    text(s4, vx, 3.05, vw, 3.2, verdict, size=12)
+    text(s4, vx, 3.05, 12.83 - vx, 3.3, [
+        [("적용 전 → 후 (같은 영상)", {"bold": True, "color": BLUE, "size": 15})],
+        [("잘 되는 것: ", {"bold": True, "color": GREEN}), ("서 있을 때 발이 바닥 위에 섬 (원본은 엉덩이가 항상 0)", {})],
+        [("안 되는 것: ", {"bold": True, "color": RED}),
+         ("점프 4번이 모두 바닥에 붙음. 회전 중 다리를 놓친 프레임(약 29초)에선 엉덩이가 0.1m까지 꺼짐", {})],
+        [("원인: ", {"bold": True}), ("world 좌표엔 몸의 높이가 없고, 매 프레임 '가장 낮은 발 = 바닥'이라고 가정함", {})]],
+        size=12)
     text(s4, 0.5, 6.5, 12.33, 0.5, [[("시각화: ", {"bold": True, "color": BLUE}),
-                                     ("scripts/viser_compare.py로 raw / 제공 코드 / 내 결과를 Viser에서 나란히 재생, "
-                                      "results/" + name + "/compare.mp4에 비교 영상 저장", {})]], size=11, color=MUTED)
+                                     ("scripts/viser_compare.py로 원본 / 제공 코드 / 내 결과를 Viser에서 나란히 재생, "
+                                      f"results/{name}/compare.mp4에 비교 영상 저장", {})]], size=11, color=MUTED)
 
-    # ---------- 5쪽: 보너스, 한 단계씩 켜기
+    # ---------- 5쪽: 한 단계씩 (실제 영상) + 가짜 데이터 검증
     for sh in s5.shapes:
         if sh.has_text_frame and sh.text_frame.text.strip() == "Results & Evaluation":
             sh.text_frame.paragraphs[0].runs[0].text = "Results & Evaluation: 한 단계씩 바꾸기"
-    order = [k for k in R if k != "A9 +ballistic"]   # A9는 가짜 데이터에서 판단 불가 → 본문 표에서 제외
+    order = [k for k in R if k != "A9 +ballistic"]
     change = {"A0 raw": "MediaPipe 원본", "A1 provided": "제공 코드 p1_2", "A2 +gap/heel": "+ 보간, 뒤꿈치, 자르기 없음",
               "A3 +smooth": "+ 떨림 제거", "A4 +outlier": "+ 튀는 값 제거", "A5 +bones": "+ 뼈 길이 고정",
               "A6 +level": "+ 기울기 보정", "A7 +footlock": "+ 디딘 발 고정", "A8 +flight": "+ 발 접촉 기반 높이"}
-    spike_col, spike_head = ("spike_err_cm", "튄 값 주변 오차 [cm]") if synthetic else ("spike_ms2", "가속도 상위 0.1%")
-    head = ["단계", "바꾼 것 (윗줄 대비)", "떨림 [m/s²]", spike_head, "발 미끄러짐 [cm/s]", "뼈 길이 변동 [%]",
-            "바닥 아래 [%]", "기울기 [°]", "공중 엉덩이 오차 [cm]" if synthetic else "—",
-            f"점프 [cm] ({ref_word} {'/'.join(f'{v:g}' for v in truth_j)})"]
-    cols = ["jitter_ms2", spike_col, "slide_cms", "bone_cv_pct", "clamp_pct", "tilt_deg",
-            "hip_rmse_flight_cm" if synthetic else None, "jump_cm"]
+    head_ = ["단계", "바꾼 것 (윗줄 대비)", "떨림 [m/s²]", "가속도 상위 0.1%", "발 미끄러짐 [cm/s]", "뼈 길이 변동 [%]",
+             "바닥 아래 [%]", "기울기 [°]", "점프 4번 [cm]"]
+    cols = ["jitter_ms2", "spike_ms2", "slide_cms", "bone_cv_pct", "clamp_pct", "tilt_deg"]
     target = {"A2 +gap/heel": [6], "A3 +smooth": [2], "A4 +outlier": [3], "A5 +bones": [5], "A6 +level": [7],
-              "A7 +footlock": [4], "A8 +flight": [8, 9]}
-    rows, bold, red = [head], set(), set()
+              "A7 +footlock": [4], "A8 +flight": [8]}
+    rows, bold, red = [head_], set(), set()
     for i, k in enumerate(order, 1):
         r = R[k]
-        g = lambda key: "" if key is None else "-" if key not in r else (
-            f"{r[key]:g}" if not isinstance(r[key], list) else " / ".join(f"{v:g}" for v in r[key]))
-        rows.append([k.split()[0], change[k]] + [g(c) for c in cols])
+        rows.append([k.split()[0], change[k]] + [("-" if c not in r else f"{r[c]:.3g}" if r[c] < 100 else f"{r[c]:.0f}")
+                                                 for c in cols] + [jumps(r) or "-"])
         bold.update((i, j) for j in target.get(k, []))
         if k == "A1 provided":
-            red.update({(i, 2), (i, 6), (i, 9)})
-    table(s5, 0.5, 1.35, 12.33, rows, [0.5, 2.3, 0.95, 1.2, 1.2, 1.0, 0.95, 0.85, 1.2, 2.18], size=10, row_h=0.31,
+            red.update({(i, 2), (i, 6), (i, 8)})
+    table(s5, 0.5, 1.35, 12.33, rows, [0.5, 2.3, 1.0, 1.25, 1.25, 1.1, 0.95, 0.85, 3.13], size=10, row_h=0.3,
           bold_cells=bold, red_cells=red)
-    picture(s5, res / "ablation_hip.png", 0.5, 4.65, h=2.45)
-    lx = 0.5 + 2.45 * 1500 / 510 + 0.3
-    text(s5, lx, 4.7, 12.83 - lx, 2.45, [
-        [("각 단계는 자기가 노린 지표만 줄인다", {"bold": True, "color": BLUE, "size": 14})],
-        "새로 넣은 A4·A7: 튄 값 주변 오차 "
-        f"{R['A3 +smooth'].get('spike_err_cm', 0):g} → {R['A4 +outlier'].get('spike_err_cm', 0):g} cm, 발 미끄러짐 "
-        f"{R['A6 +level']['slide_cms']:g} → {R['A7 +footlock']['slide_cms']:g} cm/s",
-        "점프는 A8에서만 돌아옴: 높이 정보가 3D 데이터에 없어서 A2–A7로는 복원 불가.",
+    text(s5, 0.5, 4.9, 7.0, 0.3, [[("정답이 있는 가짜 데이터로 검증 (같은 코드, 스쿼트 + 점프 2번)", {"bold": True, "color": BLUE, "size": 12})]])
+    picture(s5, sres / "ablation_hip.png", 0.5, 5.2, h=2.05)
+    lx = 0.5 + 2.05 * 1500 / 510 + 0.3
+    sp, s8 = SR["A1 provided"], SR["A8 +flight"]
+    text(s5, lx, 4.95, 12.83 - lx, 2.3, [
+        [("가짜 데이터: ", {"bold": True, "color": BLUE}),
+         (f"공중 엉덩이 오차 {sp['hip_rmse_flight_cm']:.1f} → {s8['hip_rmse_flight_cm']:.1f} cm, 점프 {jumps(s8)} cm "
+          f"(정답 {' / '.join(f'{v:.0f}' for v in SA['truth_jump_cm'])}), 발 미끄러짐 "
+          f"{SR['A6 +level']['slide_cms']:.0f} → {SR['A7 +footlock']['slide_cms']:.0f} cm/s", {})],
+        [("실제 영상: ", {"bold": True, "color": BLUE}),
+         ("각 단계는 자기 지표만 줄임. 점프는 A8에서만 살아남 (높이 정보가 3D 데이터에 없어서)", {})],
         [("한계: ", {"bold": True, "color": RED}),
-         ("카메라가 고정돼 있어야 함, 걸어도 제자리(이동 복원 없음), "
-          + ("가짜 데이터로만 검증 → 실제 영상 필요" if synthetic else "6Hz 필터가 아주 빠른 동작은 약간 뭉갬"), {})]],
-        size=12)
+         ("회오리 발차기는 이륙 시점이 모호해 물리식(g·T²/8) 검증 불가 → 높이 정확도는 가짜 데이터로만 주장. "
+          "회전 중 추적 실패는 후처리로 못 고침. 카메라 고정 필요, 걸어도 제자리", {})]], size=11)
 
     out = ROOT / "report" / "Assignment_3D_motiondata.pptx"
     prs.save(out)
@@ -249,4 +246,4 @@ def main(name):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "synthetic_jump")
+    main(sys.argv[1] if len(sys.argv) > 1 else "tornado_clip", sys.argv[2] if len(sys.argv) > 2 else "synthetic_jump")
