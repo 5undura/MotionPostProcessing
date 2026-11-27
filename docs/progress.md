@@ -9,7 +9,7 @@
 | 전·후 비교 시각화 | ✅ | PPT 그림, `results/tornado_clip/compare.mp4`, `results/tornado_clip/report/` |
 | PPT 보고서 (최대 4장) | ✅ 이름·학번만 넣으면 됨 | `report/Assignment_3D_motiondata.pptx` |
 | GitHub 링크 | 🔄 작업 브랜치 → main 합치는 PR | |
-| (보너스) Unity 캐릭터 영상 | ⏳ 필수 제출 후 여유 있으면 | 맥북에서 `data/processed/tornado_clip_ours.csv` 사용 |
+| (보너스) Unity 캐릭터 영상 | 준비 완료, 맥북에서 녹화 남음 | `unity/README.md` 순서대로. CSV 3종(원본/제공/내 결과)과 붙이기 스크립트 준비됨 |
 
 ## 지금까지 한 것 (요약)
 1. 제공 코드 분석 → 문제 P1~P9 정리 (`CLAUDE.md`)

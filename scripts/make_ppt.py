@@ -194,8 +194,10 @@ def main(name, synth):
         box(s4, x, 1.45, 3.95, 1.3, REDTINT)
         text(s4, x + 0.2, 1.52, 3.6, 0.6, [[(big, {"bold": True, "size": 30, "color": RED})]])
         text(s4, x + 0.2, 2.1, 3.6, 0.6, [lab], size=11)
-    picture(s4, res / "report" / "fig_provided.png", 0.5, 2.95, h=3.3)
-    vx = 0.5 + 3.3 * 2006 / 710 + 0.3
+    unity_png = res / "report" / "unity_frame.png"
+    fig_h = 2.35 if unity_png.exists() else 3.3       # Unity 정지 화면이 있으면 그래프를 줄이고 그 아래에 넣음
+    picture(s4, res / "report" / "fig_provided.png", 0.5, 2.95, h=fig_h)
+    vx = 0.5 + fig_h * 2006 / 710 + 0.3
     text(s4, vx, 3.05, 12.83 - vx, 3.3, [
         [("적용 전 → 후 (같은 영상)", {"bold": True, "color": BLUE, "size": 15})],
         [("잘 되는 것: ", {"bold": True, "color": GREEN}), ("서 있을 때 발이 바닥 위에 섬 (원본은 엉덩이가 항상 0)", {})],
@@ -203,9 +205,21 @@ def main(name, synth):
          ("점프 4번이 모두 바닥에 붙음. 회전 중 다리를 놓친 프레임(약 29초)에선 엉덩이가 0.1m까지 꺼짐", {})],
         [("원인: ", {"bold": True}), ("world 좌표엔 몸의 높이가 없고, 매 프레임 '가장 낮은 발 = 바닥'이라고 가정함", {})]],
         size=12)
-    text(s4, 0.5, 6.5, 12.33, 0.5, [[("시각화: ", {"bold": True, "color": BLUE}),
-                                     ("scripts/viser_compare.py로 원본 / 제공 코드 / 내 결과를 Viser에서 나란히 재생, "
-                                      f"results/{name}/compare.mp4에 비교 영상 저장", {})]], size=11, color=MUTED)
+    if unity_png.exists():
+        # 보너스: Unity 캐릭터 비교 정지 화면 (unity/README.md 순서로 녹화 → unity_sidebyside.py가 만듦)
+        from PIL import Image
+        iw, ih = Image.open(unity_png).size
+        uw = fig_h * 2006 / 710
+        uh = min(uw * ih / iw, 6.45 - 5.35)
+        picture(s4, unity_png, 0.5, 5.35, w=uh * iw / ih, h=uh)
+        text(s4, 0.5, 6.5, 12.33, 0.5, [[("시각화 (보너스): ", {"bold": True, "color": BLUE}),
+                                         ("교수님 Unity BlazePose 씬에서 원본 / 제공 코드 / 내 결과 CSV를 캐릭터로 재생해 나란히 녹화 "
+                                          f"(results/{name}/unity_compare.mp4). Viser 비교: results/{name}/compare.mp4", {})]],
+             size=11, color=MUTED)
+    else:
+        text(s4, 0.5, 6.5, 12.33, 0.5, [[("시각화: ", {"bold": True, "color": BLUE}),
+                                         ("scripts/viser_compare.py로 원본 / 제공 코드 / 내 결과를 Viser에서 나란히 재생, "
+                                          f"results/{name}/compare.mp4에 비교 영상 저장", {})]], size=11, color=MUTED)
 
     # ---------- 5쪽: 한 단계씩 (실제 영상) + 가짜 데이터 검증
     for sh in s5.shapes:

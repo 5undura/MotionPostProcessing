@@ -1,0 +1,22 @@
+{
+ "source": "tornado_clip",
+ "fps": 60.0,
+ "frames": 2100,
+ "jump_segment_frames": [
+  1635,
+  1875
+ ],
+ "jump_segment_seconds": [
+  27.25,
+  31.25
+ ],
+ "flight": {
+  "start": 1742,
+  "end": 1768,
+  "frames": 27,
+  "seconds": 0.467,
+  "peak_lift_m": 0.372,
+  "physics_peak_m": 0.267,
+  "parabola_resid_cm": null
+ }
+}
