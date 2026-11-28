@@ -1,6 +1,6 @@
 """
 긴 영상에서 쓸 구간만 잘라 새 관절 파일로 저장 (같은 형식이라 다른 스크립트는 그대로 사용)
-사용: python clip_npz.py tornado_dJcLrZRc1Bc 128 148 --out tornado_clip
+사용: python clip_npz.py tornado_dJcLrZRc1Bc 115 150 --out tornado_clip
   → data/raw_keypoints/tornado_clip.npz  (프레임 번호는 0부터 다시 매김)
 """
 import argparse

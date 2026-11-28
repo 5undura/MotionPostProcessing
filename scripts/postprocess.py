@@ -2,22 +2,22 @@
 [2단계] 후처리 — 제공 코드 p1_2_post_processing.py 를 고친 버전
 
 제공 코드: 프레임마다 가장 낮은 발끝(31,32)을 y=0으로 내리고, 0 아래는 0으로 자름.
-  → 발이 땅에 닿아 있을 때는 맞지만, 점프해서 공중에 떠 있을 때도 발을 바닥에 붙여 버린다.
-    (MediaPipe world 좌표는 엉덩이가 항상 원점이라 '몸 전체의 실제 높이'가 데이터에 없기 때문)
+  발이 땅에 닿아 있을 때는 맞지만, 점프해서 공중에 떠 있을 때도 발을 바닥에 붙여 버린다.
+  (MediaPipe world 좌표는 엉덩이가 항상 원점이라 몸 전체의 실제 높이가 데이터에 없음)
 
-이 파일의 후처리 순서 (각 단계는 --no-xxx 로 끌 수 있음 → 단계별 효과 비교)
-  1. fill_gaps     사람이 안 잡힌 프레임을 앞뒤 좌표로 선형 보간 (제공 코드는 그냥 건너뜀 → 시간이 점프)
+후처리 순서 (각 단계는 --no-xxx 로 끌 수 있음. ablation.py가 이걸로 단계별 비교를 함)
+  1. fill_gaps     사람이 안 잡힌 프레임을 앞뒤 좌표로 선형 보간 (제공 코드는 건너뛰어서 시간이 끊김)
   2. hampel        튀는 값(이상치) 제거: 앞뒤 7프레임 중앙값에서 너무 먼 값을 중앙값으로 바꿈 (Pose2Sim 방식)
   3. smooth        떨림 제거: 저역통과 필터(Butterworth 6Hz, 앞뒤로 한 번씩 = 위상 지연 없음)
   4. fix_bones     팔다리 뼈 길이를 영상 전체의 중앙값으로 고정 (방향은 유지, 길이만 맞춤)
   5. level         카메라가 기울어 '위쪽'이 비뚤어진 걸 보정 (다리를 편 채 서 있는 프레임의 엉덩이→발 방향 = 수직)
   6. foot_lock     디딘 발 고정: 발이 바닥에 닿고 거의 안 움직이는 동안 발목의 수평 위치를 고정하고,
-                   무릎은 2관절 IK로 다시 계산 (뼈 길이 유지) → 발 미끄러짐 제거
-  7. height        발 접촉 기반 높이 복원  ← 핵심
+                   무릎은 2관절 IK로 다시 계산 (뼈 길이 유지)
+  7. height        발 접촉 기반 높이 복원
        - 2D 화면 좌표로 발이 땅에 닿았는지 판정 (카메라 고정 가정)
        - 닿은 프레임: 제공 코드처럼 가장 낮은 발 관절(뒤꿈치 29,30 + 발끝 31,32)을 y=0에
        - 공중 프레임: 화면에서 엉덩이가 올라간 픽셀 × (m/px 비율)로 실제 높이 추정
-       - 0 아래 자르기(clamp)는 하지 않음 (문제를 숨기지 않기 위해)
+       - 0 아래 자르기(clamp)는 하지 않음
 
 출력 (data/processed/):
   <이름>_raw.npy    보간만 한 원본 (T,33,3)
@@ -26,7 +26,8 @@
   <이름>_info.json  발 접촉, 체공 구간, 기울기 각도 등
 
 사용: python postprocess.py                 (data/raw_keypoints/*.npz 전부)
-      python postprocess.py --no-smooth     (떨림 제거만 빼고 → 단계별 효과 비교용)
+      python postprocess.py --only tornado_clip --ground-window 3   (실제 영상)
+      python postprocess.py --no-smooth     (떨림 제거만 끔)
 """
 import argparse
 import json
@@ -94,7 +95,7 @@ def provided_height_correction(raw_seq):
 # ------------------------------------------------------------------ 1. 빈 프레임 보간
 def fill_gaps(frames, world, image):
     """world: 검출된 프레임만 (N,33,3) / image: 모든 프레임 (T,33,4, 빈 프레임은 NaN)
-    → 처음~마지막 검출 프레임 구간을 잘라, 그 사이 빈 프레임을 선형 보간"""
+    처음~마지막 검출 프레임 구간을 잘라, 그 사이 빈 프레임을 선형 보간한다."""
     first, last = frames.min(), frames.max()
     t_all = np.arange(first, last + 1)
     w = np.empty((len(t_all), 33, 3))
@@ -112,12 +113,9 @@ def fill_gaps(frames, world, image):
 
 # ------------------------------------------------------------------ 2. 튀는 값 제거
 def hampel(arr, half=3, n_sigma=3.0, floor=0.01):
-    """Hampel 필터 (Pose2Sim의 reject_outliers 와 같은 생각)
-    값마다 앞뒤 half 프레임(총 7프레임)의 중앙값 m 과 '중앙값으로부터 떨어진 정도'(MAD)를 구해서,
-    |값 − m| > n_sigma × 1.4826 × MAD 이면 튄 값으로 보고 m 으로 바꾼다.
-    (1.4826 × MAD 는 정규분포에서 표준편차와 같아지게 하는 상수. floor 는 MAD가 0에 가까울 때 최소 허용 폭)
-    평균 대신 중앙값을 쓰는 이유: 튄 값 하나가 평균은 끌고 가지만 중앙값은 거의 안 바뀜.
-    → Butterworth 필터 앞에 둬야 함. 필터는 튄 값을 지우지 못하고 앞뒤 프레임으로 '번지게' 만들기 때문."""
+    """Hampel 필터 (Pose2Sim의 reject_outliers 와 같은 방식)
+    앞뒤 half 프레임(총 7프레임)의 중앙값 m 과 MAD를 구해, |값 − m| > n_sigma × 1.4826 × MAD 이면 m 으로 바꾼다.
+    floor 는 MAD가 0에 가까울 때의 최소 허용 폭. 필터가 튄 값을 앞뒤로 번지게 하므로 smooth 보다 먼저 돌린다."""
     T = len(arr)
     if T < 2 * half + 1:
         return arr, np.zeros(arr.shape, bool)
@@ -149,9 +147,8 @@ def lfilter_once(x, b, a):
 
 
 def smooth(arr, fps, cutoff=6.0):
-    """떨림 제거: 2차 Butterworth 저역통과 필터를 앞→뒤로 한 번, 뒤→앞으로 한 번 (= filtfilt, 위상 지연 없음)
-    6Hz: 사람 몸 움직임은 대부분 6Hz 이하라 동작은 남기고 그보다 빠른 떨림만 제거 (보행 분석에서 흔히 쓰는 값)
-    (scipy가 이 macOS에서 로드되지 않아 직접 구현)"""
+    """떨림 제거: 2차 Butterworth 저역통과 필터를 앞→뒤, 뒤→앞으로 한 번씩 (filtfilt 와 같음, 위상 지연 없음)
+    cutoff 6Hz 는 FreeMoCap, Pose2Sim 기본값. scipy가 내 맥에서 로드되지 않아 직접 구현했다."""
     if len(arr) < 10:
         return arr
     b, a = butter2_lowpass(fps, cutoff)
@@ -164,9 +161,8 @@ def smooth(arr, fps, cutoff=6.0):
 
 def one_euro(arr, fps, min_cutoff=1.0, beta=1.0, d_cutoff=1.0, scale=1.0, both_ways=True):
     """One Euro 필터 (Casiez 2012). Pose2Sim one_euro_filter_1d 처럼 앞→뒤, 뒤→앞 두 번 적용해 시간 지연을 없앰.
-    핵심: cutoff = min_cutoff + beta × |속도|  → 가만히 있으면 강하게(min_cutoff), 빨리 움직이면 약하게 거름.
-    Butterworth는 cutoff가 고정(6Hz)이라 '서 있을 때 떨림'과 '점프처럼 빠른 동작'을 같은 세기로 거른다.
-    scale: 속도 단위를 맞추는 값. world(m)는 1, 화면(px)은 'px/m'를 넣어 같은 beta를 쓸 수 있게 함."""
+    cutoff = min_cutoff + beta × |속도| 라서 가만히 있으면 강하게, 빨리 움직이면 약하게 거른다.
+    scale: 속도 단위를 맞추는 값. world(m)는 1, 화면(px)은 px/m 를 넣는다."""
     def alpha(cutoff):
         tau = 1.0 / (2 * np.pi * cutoff)
         return 1.0 / (1.0 + tau * fps)
@@ -251,17 +247,11 @@ def foot_contact_each(img, ground_px, leg_px, tol_ratio=None, min_len=5):
 
 
 def foot_lock(seq, foot_contact, fps, max_speed=0.3, ramp=3):
-    """디딘 발의 수평 위치(x, z)를 고정해 미끄러짐을 없앤다.
-    1) 고정할 구간: 그 발이 닿아 있고(foot_contact) 발목의 수평 속도가 max_speed[m/s] 미만인 연속 구간
-       (속도 조건: 실제로 발을 끌거나 옮기는 동작까지 붙잡지 않으려고.
-        '멈춰 있나'는 느린 성질이라 속도는 2Hz로 한 번 더 부드럽게 한 발목으로 잰다. 6Hz 그대로 재면 남은 떨림 때문에
-        가만히 있는 발도 0.3m/s를 넘는 프레임이 20% 넘게 나옴)
-    2) 구간마다 발목 수평 위치의 중앙값을 '디딘 자리'로 정함
-    3) 발목을 그 자리로 옮기되, 엉덩이는 그대로 두고 무릎을 2관절 IK로 다시 계산 → 허벅지·정강이 길이 유지
-       뒤꿈치·발끝은 '발 전체를 하나의 판'으로 보고, 구간 동안 발목에서의 위치(중앙값)에 고정
-       (발 뼈는 7~20cm로 짧아서, 필터 후 남은 1cm 떨림도 발이 덜덜 도는 것처럼 보이기 때문)
-    4) 구간 시작·끝 ramp 프레임은 0→1로 서서히 적용 (갑자기 '툭' 튀지 않게)
-    엉덩이가 원점에 고정된 world 좌표라서, 실제로 몸이 이동하는 걸음걸이는 이 방법으로 표현 못 함 (한계)"""
+    """디딘 발의 수평 위치(x, z)를 고정해 미끄러짐을 줄인다.
+    1) 고정 구간: 발이 닿아 있고 발목 수평 속도(2Hz로 한 번 더 거른 값)가 max_speed[m/s] 미만인 연속 구간
+    2) 구간마다 발목 수평 위치의 중앙값을 디딘 자리로 정하고, 발목을 그 자리로 옮긴 뒤 무릎을 2관절 IK로 다시 계산
+    3) 뒤꿈치·발끝은 구간 동안 발목 기준 위치(중앙값)에 고정, 구간 시작·끝 ramp 프레임은 서서히 적용
+    엉덩이가 원점인 world 좌표라서 실제로 걸어서 이동하는 동작은 이 방법으로 표현하지 못한다."""
     out = seq.copy()
     locked = np.zeros(foot_contact.shape, bool)
     for side, (h, k, a, (heel, toe)) in enumerate(LEGS):
@@ -305,16 +295,10 @@ CONTACT = dict(window_s=None, fps=30.0, tol=0.04)
 
 
 def detect_contact(img, min_flight=None, tol_ratio=0.04, window_s="cfg", fps=None):
-    """화면(픽셀)에서 발이 땅 높이에 있으면 '닿음'.  (화면 y는 아래로 갈수록 커짐)
-    땅 높이 = 발이 가장 낮게 내려온 위치 근처(90 백분위수)
-    허용 오차 = 다리 길이의 4% (약 3~4cm)
-    window_s: None이면 영상 전체에서 땅 높이 하나 (가짜 데이터처럼 사람이 제자리에 있을 때).
-              숫자(초)면 '실제 영상 모드': 사람이 카메라 쪽으로 다가오거나 멀어지면 화면 속 바닥선이 위아래로 움직임
-              (실제 태권도 영상에서 ±20px인데 허용 오차는 7px였음) → 바닥선을 시간에 따라 다시 잼.
-              1차 시도: 창마다 발 높이 90 백분위 → 착지 후 다른 깊이에 서면 1초 넘게 '공중'으로 오판
-              2차(현재): '화면에서 발이 멈춰 있으면 땅에 닿은 것' (공중의 발은 계속 움직임)
-                → 발이 0.15초 이상 멈춘 프레임들의 높이를 이어 붙여 바닥선으로 쓰고, 멈춘 프레임은 무조건 '닿음'
-                → 허용 오차 12%, 공중은 0.15초 이상만 인정"""
+    """화면(픽셀)에서 발이 땅 높이에 있으면 '닿음'. (화면 y는 아래로 갈수록 커짐)
+    window_s=None: 영상 전체에서 땅 높이 하나 (발 높이 90 백분위수), 허용 오차는 다리 길이의 4%. 가짜 데이터용.
+    window_s=숫자: 실제 영상용. 발이 0.15초 이상 멈춘 프레임의 높이를 이어 바닥선으로 쓰고, 멈춘 프레임은 '닿음'.
+                   허용 오차 12%, 공중은 0.15초 이상만 인정. (바꾼 과정은 docs/devlog.md 2026-11-26)"""
     if window_s == "cfg":
         window_s = CONTACT["window_s"]
     fps = fps or CONTACT["fps"]
@@ -373,7 +357,7 @@ def runs_of(mask):
 
 def scale_to_height(seq, standing, height_m):
     """[선택] 실제 키로 몸 크기 보정 (Sports2D의 '실제 키 ÷ 화면 속 키' 생각을 world 좌표에 적용)
-    MediaPipe world 좌표의 미터는 모델이 추정한 값이라 실제 몸 크기와 다를 수 있다 → 점프 높이도 같은 비율로 틀림.
+    MediaPipe world 좌표의 미터는 모델이 추정한 값이라 실제 몸 크기와 다를 수 있고, 점프 높이도 같은 비율로 틀린다.
     머리 꼭대기 관절이 없어서 키 = (코 높이 − 가장 낮은 발 높이) ÷ 0.92 로 근사 (코는 대략 키의 92% 높이, 인체 치수 근사값).
     서 있는 프레임들의 중앙값으로 비율 k = 실제 키 / 추정 키 를 구해 좌표 전체에 곱함."""
     if standing.sum() < 5:
@@ -386,7 +370,7 @@ def scale_to_height(seq, standing, height_m):
 def fit_ballistic(off, contact, fps):
     """[선택] 공중 구간을 포물선으로 맞추기 (Rokoko의 'jumping arc' 아이디어 + 물리)
     공중에서는 중력만 받으니 높이 h(t) = h0 + v0·t − ½·g·t².  g는 알고 있으니 모르는 값은 h0, v0 두 개뿐.
-    → 'h(t) + ½·g·t²' 가 t에 대한 직선이 되므로 직선 맞추기(최소제곱)로 h0, v0를 구한다.
+    'h(t) + ½·g·t²' 가 t에 대한 직선이 되므로 직선 맞추기(최소제곱)로 h0, v0를 구한다.
     프레임마다 따로 잰 화면 측정값의 잡음을 구간 전체로 평균하는 효과.
     한계: 포물선을 따르는 건 무게중심이지 엉덩이가 아님 (공중에서 다리를 접으면 몇 cm 어긋남)."""
     out = off.copy()

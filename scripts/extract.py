@@ -1,13 +1,13 @@
 """
-[1단계] 내가 찍은 영상 → MediaPipe 관절 좌표
+[1단계] 로컬 영상 파일 → MediaPipe 관절 좌표
 
 제공 코드 p1_create_raw_keypoints.py 와 같은 점
   - MediaPipe 설정 (model_complexity=2, smooth_landmarks=True, 신뢰도 0.5), world 좌표, y축 뒤집기
   - 저장 형식: npz의 "data" = [frame, landmark, x, y, z, visibility] 행
-    → 제공된 p1_2_post_processing.py 로도 그대로 읽힘
+    (제공된 p1_2_post_processing.py 로도 그대로 읽힘)
 달라진 점
   - 유튜브 URL 대신 data/videos/ 의 로컬 영상 처리
-  - **2D 화면 좌표(pose_landmarks)도 함께 저장** ("image" 키, 픽셀 단위)
+  - 2D 화면 좌표(pose_landmarks)도 함께 저장 ("image" 키, 픽셀 단위)
       world 좌표는 엉덩이가 항상 원점이라 '몸이 실제로 얼마나 떴는지'가 없음.
       카메라가 고정돼 있으면 화면 속 엉덩이·발 위치로 점프 높이와 발 접촉을 알 수 있다.
   - 사람이 안 잡힌 프레임은 "image"에 NaN으로 남겨, 몇 번째 프레임이 비었는지 알 수 있게 함

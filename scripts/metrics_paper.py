@@ -5,17 +5,17 @@
                  위치의 3차 차분 × fps³ 크기의 평균을 10으로 나눔 → 단위 [10 m/s³]. 떨림(jitter) 지표
   skate_pct      GMD (MIT) data_loaders/humanml/utils/metrics.py calculate_skating_ratio 의 정의:
                  발이 바닥 근처(5cm 미만)인데 수평 속도(5프레임 평균)가 임계값을 넘는 프레임 비율 [%]
-                 임계값: 원본 코드 값(0.5m/s)과 주석(20cm/s)이 달라서 우리는 0.2m/s로 정하고 명시함
+                 임계값: 원본 코드 값(0.5m/s)과 주석(20cm/s)이 달라서 여기서는 0.2m/s로 정함
   accel_err      VIBE/WHAM의 compute_error_accel 과 같은 정의 (식 3줄):
                  예측과 정답의 가속도(2차 차분 × fps²) 차이의 크기 평균 [m/s²]
   pa_mpjpe_cm    WHAM의 compute_similarity_transform 과 같은 정의 (Procrustes 정렬):
                  프레임마다 회전·크기·이동을 최적으로 맞춘 뒤 남는 관절 평균 오차 [cm]
-                 → 기울기처럼 '몸 전체가 돌아간 오차'를 빼고 자세 자체의 오차만 봄
+                 기울기처럼 몸 전체가 돌아간 오차를 빼고 자세 자체의 오차만 봄
   slide_gt_mm    WHAM compute_foot_sliding 과 같은 정의:
                  정답에서 발이 프레임당 1cm 미만 움직인 프레임(= 진짜 디딘 프레임)에서
                  예측 발이 프레임당 움직인 거리 평균 [mm/프레임]
-                 → 우리 접촉 판정이 맞아서 좋아 보이는 게 아님을 확인하는 용도
-발 관절 번호는 우리 것(MediaPipe 29~32: 뒤꿈치·발끝)을 쓰므로 논문 숫자와 직접 비교는 못 하고 '정의만 같다'.
+                 내 접촉 판정 때문에 좋아 보이는 게 아닌지 확인하는 용도
+발 관절 번호는 MediaPipe 것(29~32: 뒤꿈치·발끝)을 쓰므로 논문 숫자와 직접 비교는 못 하고 '정의만 같다'.
 """
 import numpy as np
 

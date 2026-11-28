@@ -1,7 +1,7 @@
 """
-[영상 찾기] 유튜브 검색 → 저화질로 내려받기 → MediaPipe로 '쓸 만한 구간' 자동 검사
+[영상 찾기] 유튜브 검색, 저화질로 내려받기, MediaPipe로 쓸 만한 구간 자동 검사
 
-영상 고르는 조건 (우선순위 순, 대화에서 정한 기준)
+영상 고르는 조건 (우선순위 순)
   1. 사람이 잡힘 (한 명)                  → det     : 사람이 검출된 비율
   2. 머리~발끝 전신이 화면 안             → full    : 코·발목·뒤꿈치·발끝이 모두 화면 안에 있는 비율
   3. 장면 전환 없음                       → 구간을 컷 지점에서 나눔
@@ -12,8 +12,7 @@
 
 출력: data/video_search/<클래스>/<id>.mp4 (360p), results/video_search/<클래스>.md (표)
 사용: python find_videos.py --cls tornado_kick --query "taekwondo tornado kick tutorial" --n 8
-⚠ 클라우드 서버에서는 유튜브가 '봇 확인'으로 영상 다운로드를 막음 (검색만 됨) → 맥북에서 실행할 것.
-   맥북: cd scripts && ../../.venv/bin/pip install yt-dlp && ../../.venv/bin/python find_videos.py ...
+      유튜브가 다운로드를 막는 환경(봇 확인)에서는 --storyboard 로 미리보기 썸네일만 검사한다.
 """
 import argparse
 import json
@@ -98,8 +97,8 @@ def analyze(path, sample_fps=6.0):
 
 
 def storyboard_frames(vid, folder):
-    """[클라우드용] 유튜브가 영상은 막아도 '미리보기 썸네일 묶음(storyboard)'은 줌 → 약 2초에 1장, 320x180.
-    발차기 순간은 못 잡지만 '전신이 보이나·한 명인가·카메라가 고정인가'는 판단 가능."""
+    """영상 다운로드가 막혀도 미리보기 썸네일 묶음(storyboard)은 받을 수 있다. 약 2초에 1장, 320x180.
+    발차기 순간은 못 잡지만 전신이 보이는지, 한 명인지, 카메라가 고정인지는 판단할 수 있다."""
     import email
     path = folder / f"{vid}.mhtml"
     if not path.exists():
@@ -182,7 +181,7 @@ def main():
     ap.add_argument("--max-dur", type=float, default=None, help="이보다 긴 영상은 건너뜀 (긴 영상은 미리보기가 성겨서 판단 불가)")
     ap.add_argument("--append", action="store_true", help="기존 결과에 이어 붙이기 (같은 영상은 건너뜀)")
     ap.add_argument("--storyboard", action="store_true",
-                    help="영상 대신 미리보기 썸네일(약 2초에 1장)로 검사. 클라우드 서버처럼 다운로드가 막힌 곳용")
+                    help="영상 대신 미리보기 썸네일(약 2초에 1장)로 검사. 다운로드가 막힌 환경용")
     a = ap.parse_args()
     folder = ROOT / "data" / "video_search" / a.cls
     folder.mkdir(parents=True, exist_ok=True)
@@ -217,7 +216,7 @@ def main():
             continue
         path = download(v["id"], folder, a.max_sec)
         if path is None:
-            print(f"[fail] {v['id']} 다운로드 실패 (클라우드 서버라면 유튜브 봇 확인 때문. 맥북에서 실행)")
+            print(f"[fail] {v['id']} 다운로드 실패 (유튜브 봇 확인이면 --storyboard 사용)")
             continue
         rec, sfps = analyze(path)
         seg = best_segment(rec, sfps)

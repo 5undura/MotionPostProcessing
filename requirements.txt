@@ -1,0 +1,10 @@
+# Python 3.10 또는 3.11 (mediapipe 0.10.21은 3.13에서 설치되지 않음)
+mediapipe==0.10.21      # 0.10.31부터 mp.solutions가 없어 제공 코드가 깨짐
+numpy<2
+pandas
+opencv-python
+matplotlib
+python-pptx
+pillow
+viser                   # 3D 비교 (viser_compare.py, 제공 코드)
+yt-dlp                  # find_videos.py 에서만 사용
