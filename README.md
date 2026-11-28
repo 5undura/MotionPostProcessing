@@ -1,7 +1,7 @@
-# Motion Data Post-Processing (AI & ML 11주차 과제)
+# Motion Data Post-Processing (AI & ML Assignment 3)
 
 MediaPipe BlazePose로 영상에서 뽑은 3D 관절 좌표의 품질을 후처리로 개선하는 과제.
-과제 설명·분석·계획은 [CLAUDE.md](CLAUDE.md).
+과제 분석과 문제 정리는 [docs/project_notes.md](docs/project_notes.md), 시행착오는 [docs/devlog.md](docs/devlog.md), 보고서는 `report/Assignment_3D_motiondata.pptx`.
 
 ```
 provided/          교수님 제공 코드 원본 (수정하지 않음)
@@ -35,12 +35,14 @@ $PY postprocess.py             # 후처리 (단계 끄기: --no-outlier --no-smo
 $PY extract.py --no-mp-smooth  # MediaPipe 내부 스무딩 끈 추출 (<이름>_nosmooth.npz, 보너스 비교용)
 $PY evaluate.py                # 비교 지표·그림·영상 → results/<영상이름>/
 $PY viser_compare.py <영상이름>   # 3D로 나란히 보기
-$PY ablation.py <영상이름> && $PY report_figs.py <영상이름> && $PY make_ppt.py <영상이름>   # 보고서
+$PY ablation.py <영상이름> && $PY report_figs.py <영상이름> && $PY make_ppt.py <영상이름> synthetic_jump   # 보고서
+$PY export_unity.py <영상이름>   # Unity용 CSV (unity/)
 ```
 
-## 영상 찍는 법 (점프 테스트)
-- **카메라 고정** (삼각대나 물건에 기대기). 손으로 들면 화면 기준 높이 측정이 틀어짐
-- **정면**에서, **머리 위 여유 + 발끝까지** 전신이 다 나오게 (점프하면 위로 올라가니 위쪽 여유를 넉넉히)
-- 내용: 가만히 서기 2초 → 스쿼트 1~2번 → 서기 → **제자리 점프 3~5번** (점프 사이 1초 쉬기) → 서기
-- 10~20초, 밝은 곳, 30fps 이상 (60fps면 더 좋음)
-- 파일을 `data/videos/`에 넣기 (예: `jump1.mp4`). 아이폰 .mov도 됨
+## 결과 요약 (실제 영상: 회오리 발차기, `results/tornado_clip/`)
+- 제공 코드(p1_2)는 서 있을 때 발을 바닥에 세우지만, 점프 4번이 모두 바닥에 붙고 떨림이 늘어난다.
+- 내 후처리는 단계별로 하나씩 켜며 비교했다 (`results/tornado_clip/ablation.md`). 각 단계가 자기 지표만 줄이고, 점프 높이는 접촉 기반 높이 복원에서만 살아난다.
+- 정답을 아는 가짜 데이터(`results/synthetic_jump/`)로 높이 복원 정확도를 검증했다.
+
+## Unity 시각화 (보너스)
+원본 / 제공 코드 / 내 결과를 Unity BlazePose 씬에서 캐릭터로 재생해 나란히 비교한다. CSV와 순서는 [unity/README.md](unity/README.md).

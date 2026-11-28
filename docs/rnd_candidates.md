@@ -29,7 +29,7 @@
 
 ## 2. 후보별 정리
 
-문제 번호(P1~P9)는 CLAUDE.md 기준.
+문제 번호(P1~P9)는 docs/project_notes.md 기준.
 
 ### A. 떨림 제거 (P4)
 
@@ -62,7 +62,7 @@
 - 출처: Pose2Sim `filtering.py`의 `kalman_filter` (BSD-3, 확인함) — 등가속도 모델(위치·속도·가속도), `filterpy`의 `batch_filter` → `rts_smoother` 호출. 기본 `measurement_noise 20`, `trust_ratio 500`.
 - filterpy: https://github.com/rlabbe/filterpy , MIT (확인함). **`requirements.txt`가 `numpy`, `scipy`** 이고 PyPI 메타데이터도 scipy를 요구한다 → 이 Mac에서는 import가 안 될 가능성이 높다.
 - 빌릴 것: 라이브러리가 아니라 식. `rts_smoother`의 핵심은 뒤에서 앞으로 도는 **4줄**이다 (`Pp = F P Fᵀ + Q`, `K = P Fᵀ Pp⁻¹`, `x += K (x_next − F x)`, `P += K (P_next − Pp) Kᵀ`). 예측·갱신까지 합쳐 numpy로 40~50줄.
-- 우리에게만 있는 이점: 관측 잡음 R을 프레임마다 바꿀 수 있어서 **visibility가 낮은 관절을 덜 믿게** 만들 수 있다. CLAUDE.md 파이프라인 2번에 "visibility 낮은 관절은 더 강하게"라고 적어 두었지만 지금 `postprocess.py`는 visibility를 쓰지 않는다. 빈 프레임도 "갱신 없이 예측만" 하면 보간과 필터가 한 틀에서 된다.
+- 우리에게만 있는 이점: 관측 잡음 R을 프레임마다 바꿀 수 있어서 **visibility가 낮은 관절을 덜 믿게** 만들 수 있다. docs/project_notes.md 파이프라인 2번에 "visibility 낮은 관절은 더 강하게"라고 적어 두었지만 지금 `postprocess.py`는 visibility를 쓰지 않는다. 빈 프레임도 "갱신 없이 예측만" 하면 보간과 필터가 한 틀에서 된다.
 - Mac: 문제 없음 (33관절 × 3축 × 수백 프레임, 순수 numpy 루프로 충분).
 - 시간: 4~5h. 한 줄 실험: A3에서 필터만 교체 + visibility 가중 켜기/끄기. 지표는 jitter, joint_err, 그리고 visibility 낮은 관절만 모은 오차.
 - 위험: 잡음 두 개(Q, R) 튜닝이 Butterworth cutoff 하나보다 설명하기 어렵다. 가짜 데이터는 visibility가 전부 0.99라 **가중의 효과를 보려면 가짜 데이터에 "가려진 관절(visibility 낮음 + 잡음 큼)"을 추가해야 한다.** 구두시험에서 Kalman 이득을 설명할 자신이 없으면 A2가 낫다.
@@ -77,7 +77,7 @@
 
 #### A5. Hampel 임계값 (작은 발견)
 - Pose2Sim `hampel_filter` 기본값은 `window_size=7, n_sigma=2` (수정 z점수 `0.6745·|x−중앙값|/MAD > 2`). 우리는 `n_sigma=3.0` + 최소 허용폭 1cm다.
-- CLAUDE.md에 "22개 중 16개 잡음"이라고 적혀 있다. `n_sigma` 2 ↔ 3은 인자 하나만 바꾸는 실험이다 (잡은 개수, spike_err_cm, 정상 프레임을 잘못 건드린 수). 30분.
+- docs/project_notes.md에 "22개 중 16개 잡음"이라고 적혀 있다. `n_sigma` 2 ↔ 3은 인자 하나만 바꾸는 실험이다 (잡은 개수, spike_err_cm, 정상 프레임을 잘못 건드린 수). 30분.
 
 ### B. 평가 지표 (보고서용, 가장 싸고 효과 큼)
 
@@ -105,7 +105,7 @@
 #### C2. Kovar 2002 "Footskate Cleanup" (UW Footskate Solver)
 - URL: https://research.cs.wisc.edu/graphics/Gallery/FootskateSolver/ — C++ 7파일, BSD 형식 라이선스(페이지에 전문 게시, 확인함).
 - 빌릴 것: 코드가 아니라 설계 두 가지. (1) 구속이 켜지고 꺼질 때 **앞뒤 프레임으로 보정량을 섞어** 불연속을 막는다 → 우리 `ramp`와 같은 생각, 근거로 인용 가능. (2) 다리를 거의 다 폈을 때 무릎이 튀는 걸 막으려고 **다리 길이를 조금 늘이는 걸 허용**한다.
-- 우리 코드와의 관계: `foot_lock`은 `dist`를 `L1+L2−1e-4`로 잘라 낸다. 서 있는 자세는 다리가 거의 펴져 있어서, 디딘 자리가 조금만 멀어도 잘림이 걸리고 발목이 디딘 자리에 못 닿는다. CLAUDE.md의 "미끄러짐 25.7 → 1.9cm/s"에서 남은 1.9가 여기서 나오는지 확인해 볼 만하다 (**추정이고 확인하지 않았다**).
+- 우리 코드와의 관계: `foot_lock`은 `dist`를 `L1+L2−1e-4`로 잘라 낸다. 서 있는 자세는 다리가 거의 펴져 있어서, 디딘 자리가 조금만 멀어도 잘림이 걸리고 발목이 디딘 자리에 못 닿는다. docs/project_notes.md의 "미끄러짐 25.7 → 1.9cm/s"에서 남은 1.9가 여기서 나오는지 확인해 볼 만하다 (**추정이고 확인하지 않았다**).
 - 한 줄 실험: `foot_lock`에 "최대 2% 늘이기 허용" 옵션 → slide_cms, bone_cv_pct(늘어난 만큼 나빠짐), 무릎 각속도 최댓값.
 - 시간: 2h. 위험: 뼈 길이 고정(A5)과 서로 반대 방향이라 표에서 bone_cv가 0이 아니게 된다. 설명이 필요하다.
 
@@ -133,7 +133,7 @@
 
 #### D3. 실제 키로 축척 보정 (Sports2D 방식)
 - 출처: davidpagnon/Sports2D README (BSD-3, 확인함). "픽셀 → 미터 변환은 참가자의 실제 키 ÷ 화면 속 키(px)", `--first_person_height`. 바닥 각도(`--floor_angle auto`)와 바닥 높이도 보행 운동학에서 자동 추정한다고 적혀 있다.
-- 우리와의 관계: 지금 m/px는 "world 다리 길이 ÷ 화면 다리 길이"다. world 좌표의 미터는 MediaPipe 모델이 추정한 값이라 **내 실제 몸 크기와 다를 수 있다.** 그러면 점프 높이도 같은 비율로 틀린다. CLAUDE.md 5번에도 "내 키[m] / 화면 속 키[px]"라고 적어 두었지만 구현은 world 다리 길이를 쓴다.
+- 우리와의 관계: 지금 m/px는 "world 다리 길이 ÷ 화면 다리 길이"다. world 좌표의 미터는 MediaPipe 모델이 추정한 값이라 **내 실제 몸 크기와 다를 수 있다.** 그러면 점프 높이도 같은 비율로 틀린다. docs/project_notes.md 5번에도 "내 키[m] / 화면 속 키[px]"라고 적어 두었지만 구현은 world 다리 길이를 쓴다.
 - 빌릴 것: 아이디어 + 인자 하나(`--height-m 1.xx`). 10줄.
 - 한 줄 실험: 축척만 교체 → 실제 영상에서 jump_cm과 물리식 g·T²/8의 차이. (가짜 데이터는 축척이 정확히 맞아서 차이가 안 난다.)
 - 위험: Sports2D는 RTMPose 계열 2D 추정기를 쓰는 도구라(README에 MediaPipe 언급 없음) 도구 자체는 못 쓴다. "화면 속 키"는 머리 꼭대기 관절이 없어서 코~발끝 등으로 근사해야 한다.
@@ -203,7 +203,7 @@ UnderPressure, footskate_reducer, contact-human-dynamics, SmoothNet, filterpy(�
 
 1. **지표 추가 (B)** — 1~2h, 영상 없이 지금 가능. 처리 단계는 안 건드리고 `ablation.py` 열만 늘린다. "논문에서 쓰는 정의(jerk 기반 jitter, foot sliding, PA-MPJPE)로도 같은 결론"이라는 문장이 보고서에 생긴다. 실패할 일이 거의 없다.
 2. **MediaPipe 내부 스무딩 끄고 켜기 (A1)** — 1h, 실제 영상 필요. "raw가 이미 One Euro를 거친 값"이라는 건 문제 찾기(슬라이드 1) 자체를 더 정확하게 만든다. 2D/3D 지연 차이 가설이 맞으면 높이 복원 설명도 달라진다.
-3. **필터 비교: Butterworth 6Hz ↔ 양방향 One Euro (A2)** — 2~3h. 과제 보너스 예시가 "smoothing"이고 CLAUDE.md 파이프라인 2번에 One Euro를 이미 후보로 적어 뒀다. 결과가 "Butterworth로 충분했다"로 나와도 그대로 실험 한 줄이다. 시간이 남으면 A4(가속도 최소화, +1h)를 세 번째 열로.
+3. **필터 비교: Butterworth 6Hz ↔ 양방향 One Euro (A2)** — 2~3h. 과제 보너스 예시가 "smoothing"이고 docs/project_notes.md 파이프라인 2번에 One Euro를 이미 후보로 적어 뒀다. 결과가 "Butterworth로 충분했다"로 나와도 그대로 실험 한 줄이다. 시간이 남으면 A4(가속도 최소화, +1h)를 세 번째 열로.
 4. **공중 구간 포물선 맞추기 (D2) + 실제 키 축척 (D3)** — 합쳐서 2~3h. 실제 영상에서 물리식과의 차이가 클 때만 의미가 있다. 실제 영상 결과를 먼저 보고 결정한다.
 5. **(조건부) 카메라 움직임 보정 (E1)** — 4~6h. 파이널 프로젝트 영상 중에 손으로 든 영상이 있을 때만.
 

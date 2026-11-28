@@ -151,5 +151,952 @@
    "cam_px": 1.8,
    "jumps": null
   }
+ },
+ {
+  "id": "J787Ia8Lxy4",
+  "duration": 124.0,
+  "channel": "NA",
+  "title": "Taekwondo: Turning Kick (Dollyo Chagi)",
+  "sec_per_frame": 2.0,
+  "det": 0.89,
+  "full": 0.89,
+  "cuts": 0,
+  "seg": {
+   "start_s": 17.7,
+   "end_s": 68.9,
+   "length_s": 53.1,
+   "size": 0.6,
+   "cam_px": 1.4,
+   "jumps": null
+  }
+ },
+ {
+  "id": "8lBPVBXWejA",
+  "duration": 564.0,
+  "channel": "NA",
+  "title": "Taekwon-do Roundhouse Kick (Dollyo Chagi) Practice - Step by Step Guide",
+  "sec_per_frame": 31.3,
+  "det": 0.17,
+  "full": 0.17,
+  "cuts": 0,
+  "seg": {
+   "start_s": 313.3,
+   "end_s": 313.3,
+   "length_s": 31.3,
+   "size": 0.53,
+   "cam_px": 21.2,
+   "jumps": null
+  }
+ },
+ {
+  "id": "nFZIq-7HPHs",
+  "duration": 56.0,
+  "channel": "NA",
+  "title": "How to do a Turning Kick/ Roundhouse kick | OMAC Taekwondo",
+  "sec_per_frame": 6.2,
+  "det": 0.33,
+  "full": 0.22,
+  "cuts": 1,
+  "seg": {
+   "start_s": 0.0,
+   "end_s": 0.0,
+   "length_s": 6.2,
+   "size": 0.41,
+   "cam_px": NaN,
+   "jumps": null
+  }
+ },
+ {
+  "id": "fxLBRXaq0Vs",
+  "duration": 424.0,
+  "channel": "NA",
+  "title": "How To Do a Taekwondo Turning Kick (Paldung Chagi) + Roundhouse Kick (Dollyo Chagi) Tutorial",
+  "sec_per_frame": 4.9,
+  "det": 0.87,
+  "full": 0.85,
+  "cuts": 2,
+  "seg": {
+   "start_s": 64.1,
+   "end_s": 364.8,
+   "length_s": 305.7,
+   "size": 0.59,
+   "cam_px": 2.3,
+   "jumps": null
+  }
+ },
+ {
+  "id": "Y0De7saWxEE",
+  "duration": 253.0,
+  "channel": "NA",
+  "title": "Taekwondo ~ Dollyo Chagi ( Roundhouse Kick )",
+  "sec_per_frame": 12.7,
+  "det": 0.65,
+  "full": 0.45,
+  "cuts": 1,
+  "seg": {
+   "start_s": 12.7,
+   "end_s": 12.7,
+   "length_s": 12.7,
+   "size": 0.7,
+   "cam_px": 17.6,
+   "jumps": null
+  }
+ },
+ {
+  "id": "aWCfGEH865c",
+  "duration": 160.0,
+  "channel": "NA",
+  "title": "How To Kick Dollyo Chagi Round House Kick",
+  "sec_per_frame": 11.4,
+  "det": 0.07,
+  "full": 0.07,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "ExNAWDn6Ulk",
+  "duration": 128.0,
+  "channel": "NA",
+  "title": "Taekwondo tutorial : Do it in this way➡️/Dollyo chagi(Roundhouse Kick )",
+  "sec_per_frame": 12.8,
+  "det": 0.6,
+  "full": 0.6,
+  "cuts": 0,
+  "seg": {
+   "start_s": 89.6,
+   "end_s": 89.6,
+   "length_s": 12.8,
+   "size": 0.42,
+   "cam_px": 15.7,
+   "jumps": null
+  }
+ },
+ {
+  "id": "edhYrNLRVjk",
+  "duration": 112.0,
+  "channel": "NA",
+  "title": "Dollyo Chagi (Round Kick)",
+  "sec_per_frame": 6.2,
+  "det": 0.61,
+  "full": 0.56,
+  "cuts": 0,
+  "seg": {
+   "start_s": 18.7,
+   "end_s": 18.7,
+   "length_s": 6.2,
+   "size": 0.72,
+   "cam_px": 14.9,
+   "jumps": null
+  }
+ },
+ {
+  "id": "j0DQWswRTZw",
+  "duration": 33.0,
+  "channel": "NA",
+  "title": "taekwondo kick - roundhouse kick(Dollyeo chagi)",
+  "sec_per_frame": 1.4,
+  "det": 0.22,
+  "full": 0.17,
+  "cuts": 2,
+  "seg": null
+ },
+ {
+  "id": "NAzzpTtQE50",
+  "duration": 404.0,
+  "channel": "NA",
+  "title": "Taekwondo Sparring Round Kick Tutorial (One Take) | 돌려 차기 (dollyo-chagi)",
+  "sec_per_frame": 5.1,
+  "det": 0.99,
+  "full": 0.37,
+  "cuts": 0,
+  "seg": {
+   "start_s": 51.1,
+   "end_s": 56.3,
+   "length_s": 10.2,
+   "size": 0.47,
+   "cam_px": 22.3,
+   "jumps": null
+  }
+ },
+ {
+  "id": "sQ5BOCItjZ4",
+  "duration": 206.0,
+  "channel": "NA",
+  "title": "Taekwondo - Sparring Tutorial #1 Roundhouse Kick",
+  "sec_per_frame": 2.0,
+  "det": 0.91,
+  "full": 0.85,
+  "cuts": 3,
+  "seg": {
+   "start_s": 38.8,
+   "end_s": 181.5,
+   "length_s": 144.8,
+   "size": 0.47,
+   "cam_px": 3.5,
+   "jumps": null
+  }
+ },
+ {
+  "id": "5r0kY_lXGcw",
+  "duration": 18.0,
+  "channel": "NA",
+  "title": "Horizontal Spinning Kick Breaking - 720° Spinning Kick Quadruple Breaking",
+  "sec_per_frame": 0.9,
+  "det": 1.0,
+  "full": 1.0,
+  "cuts": 0,
+  "seg": {
+   "start_s": 0.0,
+   "end_s": 17.1,
+   "length_s": 18.0,
+   "size": 0.49,
+   "cam_px": 1.6,
+   "jumps": null
+  }
+ },
+ {
+  "id": "TJu_jDQVl8s",
+  "duration": 19.0,
+  "channel": "NA",
+  "title": "7 KICKS IN 1 SECONDS - taekwondo fastest kicks",
+  "sec_per_frame": 1.5,
+  "det": 0.31,
+  "full": 0.31,
+  "cuts": 5,
+  "seg": null
+ },
+ {
+  "id": "RHvPB8NLPsg",
+  "duration": 20.0,
+  "channel": "NA",
+  "title": "Hankuk Taekwondo Singapore - 540 Degree Triple Kick",
+  "sec_per_frame": 1.0,
+  "det": 1.0,
+  "full": 1.0,
+  "cuts": 0,
+  "seg": {
+   "start_s": 8.6,
+   "end_s": 16.2,
+   "length_s": 8.6,
+   "size": 0.71,
+   "cam_px": 16.5,
+   "jumps": null
+  }
+ },
+ {
+  "id": "TDyq-AcTshQ",
+  "duration": 15.0,
+  "channel": "NA",
+  "title": "Taekwondo 540 tornado kick original video 1080p",
+  "sec_per_frame": 15.0,
+  "det": 0.0,
+  "full": 0.0,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "VIsASIIo5Q4",
+  "duration": 15.0,
+  "channel": "NA",
+  "title": "Horizontal Spinning Kick Breaking - 540° Spinning Kick Triple Breaking",
+  "sec_per_frame": 15.0,
+  "det": 0.0,
+  "full": 0.0,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "exF_VvkE_Do",
+  "duration": 59.0,
+  "channel": "NA",
+  "title": "Taekwondo Fast Kick",
+  "sec_per_frame": 1.0,
+  "det": 0.67,
+  "full": 0.07,
+  "cuts": 3,
+  "seg": {
+   "start_s": 24.8,
+   "end_s": 24.8,
+   "length_s": 1.0,
+   "size": 0.64,
+   "cam_px": 23.9,
+   "jumps": null
+  }
+ },
+ {
+  "id": "68diFgclBq0",
+  "duration": 200.0,
+  "channel": "TKD Action",
+  "title": "Taekwondo Headshot Knockouts 💥 | Epic TKD Fight Highlights & Incredible Kicks",
+  "sec_per_frame": 2.0,
+  "det": 0.7,
+  "full": 0.61,
+  "cuts": 27,
+  "seg": {
+   "start_s": 130.6,
+   "end_s": 132.7,
+   "length_s": 4.1,
+   "size": 0.51,
+   "cam_px": 16.9,
+   "jumps": null
+  }
+ },
+ {
+  "id": "Y1rmsLtq96Y",
+  "duration": 286.0,
+  "channel": "NA",
+  "title": "How to Do a Tornado Kick | Taekwondo Tutorial (One Take)",
+  "sec_per_frame": 2.0,
+  "det": 0.97,
+  "full": 0.57,
+  "cuts": 1,
+  "seg": {
+   "start_s": 186.0,
+   "end_s": 218.0,
+   "length_s": 34.0,
+   "size": 0.66,
+   "cam_px": 10.2,
+   "jumps": null
+  }
+ },
+ {
+  "id": "vRKZLQS4IDk",
+  "duration": 241.0,
+  "channel": "NA",
+  "title": "Taekwondo 360° 540° 720° Kicks & Backflips | Epic Martial Arts Demo",
+  "sec_per_frame": 2.0,
+  "det": 0.56,
+  "full": 0.55,
+  "cuts": 20,
+  "seg": {
+   "start_s": 171.9,
+   "end_s": 175.8,
+   "length_s": 5.9,
+   "size": 0.49,
+   "cam_px": 12.8,
+   "jumps": null
+  }
+ },
+ {
+  "id": "ARJNt-muH3Y",
+  "duration": 534.0,
+  "channel": "NA",
+  "title": "How to FAST KICK in Taekwondo (Skipping Roundhouse)",
+  "sec_per_frame": 5.0,
+  "det": 0.99,
+  "full": 0.85,
+  "cuts": 2,
+  "seg": {
+   "start_s": 377.8,
+   "end_s": 508.8,
+   "length_s": 136.0,
+   "size": 0.63,
+   "cam_px": 15.8,
+   "jumps": null
+  }
+ },
+ {
+  "id": "DbEwDrTlz_g",
+  "duration": 188.0,
+  "channel": "NA",
+  "title": "Tips to Improve the Roundhouse Kick",
+  "sec_per_frame": 11.8,
+  "det": 0.94,
+  "full": 0.62,
+  "cuts": 0,
+  "seg": {
+   "start_s": 47.0,
+   "end_s": 47.0,
+   "length_s": 11.8,
+   "size": 0.36,
+   "cam_px": 22.0,
+   "jumps": null
+  }
+ },
+ {
+  "id": "Z7AJ5seXpVU",
+  "duration": 399.0,
+  "channel": "NA",
+  "title": "【Taekwondo】Combo Kicks, Turning Kicks, Single Kicks",
+  "sec_per_frame": 5.9,
+  "det": 0.82,
+  "full": 0.82,
+  "cuts": 46,
+  "seg": {
+   "start_s": 111.5,
+   "end_s": 123.2,
+   "length_s": 17.6,
+   "size": 0.52,
+   "cam_px": 7.4,
+   "jumps": null
+  }
+ },
+ {
+  "id": "BATQUMawHwg",
+  "duration": 302.0,
+  "channel": "NA",
+  "title": "The EASIEST Way to Learn the 540 Kick! | 3 Cheat Drills",
+  "sec_per_frame": 4.9,
+  "det": 1.0,
+  "full": 1.0,
+  "cuts": 0,
+  "seg": {
+   "start_s": 0.0,
+   "end_s": 297.1,
+   "length_s": 302.0,
+   "size": 0.51,
+   "cam_px": 2.1,
+   "jumps": null
+  }
+ },
+ {
+  "id": "sOPFUfXpxVI",
+  "duration": 447.0,
+  "channel": "FightCamp",
+  "title": "How To Do A Round Kick | Kickboxing for Beginners",
+  "sec_per_frame": 27.9,
+  "det": 0.69,
+  "full": 0.62,
+  "cuts": 2,
+  "seg": {
+   "start_s": 0.0,
+   "end_s": 0.0,
+   "length_s": 27.9,
+   "size": 0.81,
+   "cam_px": NaN,
+   "jumps": null
+  }
+ },
+ {
+  "id": "gHL3jZAn6AU",
+  "duration": 321.0,
+  "channel": "Hayabusa",
+  "title": "How To Throw A Round House Kick | Striking Basics Series | Kickboxing",
+  "sec_per_frame": 29.2,
+  "det": 0.27,
+  "full": 0.27,
+  "cuts": 0,
+  "seg": {
+   "start_s": 0.0,
+   "end_s": 0.0,
+   "length_s": 29.2,
+   "size": 0.61,
+   "cam_px": NaN,
+   "jumps": null
+  }
+ },
+ {
+  "id": "Y6KQl6WQKQw",
+  "duration": 109.0,
+  "channel": "Tiger Muay Thai and MMA Training Camp, Phuket, Thailand",
+  "title": "Muay Thai Roundhouse Kick Technique by Samart Payakaroon",
+  "sec_per_frame": 1.0,
+  "det": 0.78,
+  "full": 0.49,
+  "cuts": 3,
+  "seg": {
+   "start_s": 0.0,
+   "end_s": 0.0,
+   "length_s": 1.0,
+   "size": 0.79,
+   "cam_px": NaN,
+   "jumps": null
+  }
+ },
+ {
+  "id": "YzpCtSJA748",
+  "duration": 67.0,
+  "channel": "KICKHOUSE",
+  "title": "How to Throw a Roundhouse Kick | Kickboxing For Beginners",
+  "sec_per_frame": 5.6,
+  "det": 0.25,
+  "full": 0.25,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "PrAARwust9M",
+  "duration": 80.0,
+  "channel": "My Fight Gym",
+  "title": "Kickboxing Basics: Roundhouse Kick",
+  "sec_per_frame": 1.0,
+  "det": 1.0,
+  "full": 0.9,
+  "cuts": 3,
+  "seg": {
+   "start_s": 48.6,
+   "end_s": 60.8,
+   "length_s": 13.2,
+   "size": 0.79,
+   "cam_px": 4.1,
+   "jumps": null
+  }
+ },
+ {
+  "id": "vICrwtnmM6w",
+  "duration": 122.0,
+  "channel": "Howcast",
+  "title": "How to Do Roundhouse Kick in Kickboxing | Muay Thai",
+  "sec_per_frame": 2.0,
+  "det": 0.94,
+  "full": 0.77,
+  "cuts": 3,
+  "seg": {
+   "start_s": 70.8,
+   "end_s": 100.4,
+   "length_s": 31.5,
+   "size": 0.62,
+   "cam_px": 4.4,
+   "jumps": null
+  }
+ },
+ {
+  "id": "Bp_QVO7kYtg",
+  "duration": 257.0,
+  "channel": "fightTIPS",
+  "title": "5 Common Muay Thai Roundhouse Mistakes: Perfect Your Kick",
+  "sec_per_frame": 2.0,
+  "det": 0.96,
+  "full": 0.51,
+  "cuts": 1,
+  "seg": {
+   "start_s": 45.5,
+   "end_s": 55.4,
+   "length_s": 11.9,
+   "size": 0.84,
+   "cam_px": 15.0,
+   "jumps": null
+  }
+ },
+ {
+  "id": "J9dK0uIEXIM",
+  "duration": 339.0,
+  "channel": "Paul Banasiak @MuayThaiTechnician",
+  "title": "Muay Thai Kick LIKE A PRO! step-by-step guide",
+  "sec_per_frame": 4.9,
+  "det": 0.99,
+  "full": 0.99,
+  "cuts": 0,
+  "seg": {
+   "start_s": 142.5,
+   "end_s": 334.1,
+   "length_s": 196.5,
+   "size": 0.73,
+   "cam_px": 14.5,
+   "jumps": null
+  }
+ },
+ {
+  "id": "n7whaeolsDQ",
+  "duration": 149.0,
+  "channel": "Stephen Wonderboy Thompson",
+  "title": "Technique Tuesday - How To: The Roundhouse Kick",
+  "sec_per_frame": 12.4,
+  "det": 0.58,
+  "full": 0.42,
+  "cuts": 0,
+  "seg": {
+   "start_s": 62.1,
+   "end_s": 74.5,
+   "length_s": 24.8,
+   "size": 0.53,
+   "cam_px": 4.9,
+   "jumps": null
+  }
+ },
+ {
+  "id": "BEYGp-npoHc",
+  "duration": 281.0,
+  "channel": "Scott Adkins",
+  "title": "Scott Adkins Lead Round Kick Tutorial",
+  "sec_per_frame": 12.8,
+  "det": 0.86,
+  "full": 0.77,
+  "cuts": 0,
+  "seg": {
+   "start_s": 204.4,
+   "end_s": 229.9,
+   "length_s": 38.3,
+   "size": 0.37,
+   "cam_px": 11.1,
+   "jumps": null
+  }
+ },
+ {
+  "id": "BBSV6f2JNEA",
+  "duration": 74.0,
+  "channel": "FIGHTCOACH.TV",
+  "title": "Muay Thai Roundhouse Kick: instructional",
+  "sec_per_frame": 1.1,
+  "det": 0.91,
+  "full": 0.91,
+  "cuts": 1,
+  "seg": {
+   "start_s": 35.3,
+   "end_s": 58.5,
+   "length_s": 24.3,
+   "size": 0.69,
+   "cam_px": 6.6,
+   "jumps": null
+  }
+ },
+ {
+  "id": "cFXQbE_EHwc",
+  "duration": 566.0,
+  "channel": "Gabriel Varga",
+  "title": "Crafting A Beautiful Effortless Roundhouse Kick",
+  "sec_per_frame": 5.0,
+  "det": 1.0,
+  "full": 0.91,
+  "cuts": 3,
+  "seg": {
+   "start_s": 75.1,
+   "end_s": 561.0,
+   "length_s": 490.9,
+   "size": 0.47,
+   "cam_px": 2.6,
+   "jumps": null
+  }
+ },
+ {
+  "id": "saN1yQqFdx8",
+  "duration": 108.0,
+  "channel": "Liam Harrison",
+  "title": "HOW To SWITCH KICK | By Liam Harrison | Full Breakdown",
+  "sec_per_frame": 6.0,
+  "det": 0.0,
+  "full": 0.0,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "vLb2lswsOsg",
+  "duration": 85.0,
+  "channel": "TKD KICKS",
+  "title": "Turning Kick Tutorial",
+  "sec_per_frame": 6.1,
+  "det": 0.07,
+  "full": 0.07,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "SQl5Eu2LalA",
+  "duration": 335.0,
+  "channel": "BVO MASTER CHONG",
+  "title": "BEST Spinning Hook Kick Tutorial – Step-by-Step Guide!",
+  "sec_per_frame": 4.9,
+  "det": 0.99,
+  "full": 0.99,
+  "cuts": 0,
+  "seg": {
+   "start_s": 73.9,
+   "end_s": 285.7,
+   "length_s": 216.8,
+   "size": 0.51,
+   "cam_px": 3.1,
+   "jumps": null
+  }
+ },
+ {
+  "id": "dDsq02RN7Ww",
+  "duration": 15.0,
+  "channel": "Harry Jin",
+  "title": "Taekwondo 360 kick in a slow motion",
+  "sec_per_frame": 15.0,
+  "det": 0.0,
+  "full": 0.0,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "regzpI_5waU",
+  "duration": 28.0,
+  "channel": "FOC Taekwondo",
+  "title": "INSANE 1080 DEGREE SPINNING KICK SLOW MOTION! | Taekwondo Style 1080도 (Cheat 1260 Tricking)",
+  "sec_per_frame": 1.0,
+  "det": 0.48,
+  "full": 0.48,
+  "cuts": 2,
+  "seg": {
+   "start_s": 13.5,
+   "end_s": 13.5,
+   "length_s": 1.0,
+   "size": 0.48,
+   "cam_px": 16.2,
+   "jumps": null
+  }
+ },
+ {
+  "id": "BQ0w2vSlt6c",
+  "duration": 14.0,
+  "channel": "Abdelrahman Mohamed",
+  "title": "540 Kick (Slow Motion)",
+  "sec_per_frame": 14.0,
+  "det": 0.0,
+  "full": 0.0,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "THcIKpn8Jko",
+  "duration": 11.0,
+  "channel": "SARMAD SIDDIQUE",
+  "title": "360 kick Taekwondo in Slow Motion",
+  "sec_per_frame": 11.0,
+  "det": 0.0,
+  "full": 0.0,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "03j5D_olK9o",
+  "duration": 130.0,
+  "channel": "TKD Action",
+  "title": "Master the 360 Turning Kick | Taekwondo Spin Kick Breakdown",
+  "sec_per_frame": 2.0,
+  "det": 0.92,
+  "full": 0.56,
+  "cuts": 1,
+  "seg": {
+   "start_s": 37.4,
+   "end_s": 51.2,
+   "length_s": 15.8,
+   "size": 0.56,
+   "cam_px": 5.0,
+   "jumps": null
+  }
+ },
+ {
+  "id": "gFzm3EUrs1I",
+  "duration": 11.0,
+  "channel": "Vikas Martyn",
+  "title": "Taekwondo Spin Kick in Slow Motion",
+  "sec_per_frame": 11.0,
+  "det": 0.0,
+  "full": 0.0,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "RwQdcYuoVUk",
+  "duration": 45.0,
+  "channel": "Chau Nguyen Channel",
+  "title": "Taekwondo 540 degrees Kick - Slow motion",
+  "sec_per_frame": 11.2,
+  "det": 0.25,
+  "full": 0.25,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "r97UwQFi9B0",
+  "duration": 398.0,
+  "channel": "TKD Action",
+  "title": "Taekwondo 360 Turning Kick training Tutorial",
+  "sec_per_frame": 5.0,
+  "det": 1.0,
+  "full": 0.92,
+  "cuts": 1,
+  "seg": {
+   "start_s": 161.2,
+   "end_s": 393.0,
+   "length_s": 236.8,
+   "size": 0.67,
+   "cam_px": 10.5,
+   "jumps": null
+  }
+ },
+ {
+  "id": "rRZ6UGG2rMg",
+  "duration": 16.0,
+  "channel": "nb fitness",
+  "title": "Taekwondo 360 turning Kick / tornado  Kick | nb fitness",
+  "sec_per_frame": 4.0,
+  "det": 0.5,
+  "full": 0.5,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "EJqxmIrllZI",
+  "duration": 49.0,
+  "channel": "8Tribe Muay Thai",
+  "title": "Best Drill to Fix Muay Thai Roundhouse Kick Technique",
+  "sec_per_frame": 6.1,
+  "det": 0.5,
+  "full": 0.5,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "9V9K8DqHcrM",
+  "duration": 540.0,
+  "channel": "Kingdom Martial Arts Academy",
+  "title": "How to Use the Muay Thai Roundhouse Kick to Break Any Defense!",
+  "sec_per_frame": 5.0,
+  "det": 0.98,
+  "full": 0.73,
+  "cuts": 0,
+  "seg": {
+   "start_s": 10.0,
+   "end_s": 10.0,
+   "length_s": 5.0,
+   "size": 0.68,
+   "cam_px": 19.5,
+   "jumps": null
+  }
+ },
+ {
+  "id": "A4vNhJN92W4",
+  "duration": 42.0,
+  "channel": "AKA Thailand",
+  "title": "Muay Thai Basics: Parry Kicks - AKA Techniques",
+  "sec_per_frame": 5.2,
+  "det": 0.12,
+  "full": 0.12,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "LeXzoORYte4",
+  "duration": 482.0,
+  "channel": "fightTIPS",
+  "title": "I got GOOD Muay Thai technique (training at home)",
+  "sec_per_frame": 5.0,
+  "det": 0.98,
+  "full": 0.89,
+  "cuts": 10,
+  "seg": {
+   "start_s": 303.1,
+   "end_s": 392.6,
+   "length_s": 94.4,
+   "size": 0.57,
+   "cam_px": 5.7,
+   "jumps": null
+  }
+ },
+ {
+  "id": "36qYRvVyxZg",
+  "duration": 17.0,
+  "channel": "YOKKAO",
+  "title": "Manachai Speed Kicks - Muay Thai Training at YOKKAO Training Center Bangkok",
+  "sec_per_frame": 4.2,
+  "det": 0.0,
+  "full": 0.0,
+  "cuts": 0,
+  "seg": null
+ },
+ {
+  "id": "MTlEFD2GlmE",
+  "duration": 465.0,
+  "channel": "Muay Thai PROS",
+  "title": "The Most Common Muay Thai Kicking Mistake | 3 Drills to Fix Your Kicks",
+  "sec_per_frame": 5.0,
+  "det": 0.88,
+  "full": 0.76,
+  "cuts": 13,
+  "seg": {
+   "start_s": 0.0,
+   "end_s": 0.0,
+   "length_s": 5.0,
+   "size": 0.78,
+   "cam_px": NaN,
+   "jumps": null
+  }
+ },
+ {
+  "id": "EPC8Xj_sVJM",
+  "duration": 265.0,
+  "channel": "Muay Thai PROS",
+  "title": "Beginner Tips to Help You Improve Your Muay Thai Body Kick",
+  "sec_per_frame": 12.0,
+  "det": 0.27,
+  "full": 0.09,
+  "cuts": 1,
+  "seg": null
+ },
+ {
+  "id": "GpczuKrKGP4",
+  "duration": 41.0,
+  "channel": "Evolve Mixed Martial Arts",
+  "title": "Muay Thai | How To Land a Roundhouse Kick in Southpaw",
+  "sec_per_frame": 5.1,
+  "det": 0.38,
+  "full": 0.38,
+  "cuts": 1,
+  "seg": null
+ },
+ {
+  "id": "S2I5O92wXpI",
+  "duration": 59.0,
+  "channel": "AKA Thailand",
+  "title": "Muay Thai Basics: Body Kick (Right) - AKA Techniques",
+  "sec_per_frame": 5.9,
+  "det": 0.7,
+  "full": 0.7,
+  "cuts": 0,
+  "seg": {
+   "start_s": 0.0,
+   "end_s": 0.0,
+   "length_s": 5.9,
+   "size": 0.65,
+   "cam_px": NaN,
+   "jumps": null
+  }
+ },
+ {
+  "id": "wy_Kp-CtT78",
+  "duration": 366.0,
+  "channel": "Sean \"Muay Thai Guy\" Fagan",
+  "title": "How NOT To Muay Thai Kick: 8 Common Roundhouse Kick Mistakes",
+  "sec_per_frame": 4.9,
+  "det": 0.95,
+  "full": 0.64,
+  "cuts": 3,
+  "seg": {
+   "start_s": 202.8,
+   "end_s": 202.8,
+   "length_s": 4.9,
+   "size": 0.66,
+   "cam_px": 10.8,
+   "jumps": null
+  }
+ },
+ {
+  "id": "k4flqVlub6c",
+  "duration": 61.0,
+  "channel": "AKA Thailand",
+  "title": "Muay Thai Basics: Low Kick (Right) - AKA Techniques",
+  "sec_per_frame": 6.1,
+  "det": 0.6,
+  "full": 0.6,
+  "cuts": 0,
+  "seg": {
+   "start_s": 0.0,
+   "end_s": 0.0,
+   "length_s": 6.1,
+   "size": 0.39,
+   "cam_px": NaN,
+   "jumps": null
+  }
+ },
+ {
+  "id": "-iKFiHNpOGw",
+  "duration": 59.0,
+  "channel": "AKA Thailand",
+  "title": "Muay Thai Basics: Body Kick (Left) - AKA Techniques",
+  "sec_per_frame": 5.9,
+  "det": 0.8,
+  "full": 0.6,
+  "cuts": 0,
+  "seg": {
+   "start_s": 11.8,
+   "end_s": 17.7,
+   "length_s": 11.8,
+   "size": 0.7,
+   "cam_px": 14.5,
+   "jumps": null
+  }
  }
 ]

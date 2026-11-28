@@ -1,4 +1,4 @@
-# 과제: 모션 데이터 품질 개선 (Enhance the quality of motion data)
+# 과제 노트: 모션 데이터 품질 개선 (Assignment 3)
 
 AI & Machine Learning 2026-2, 11주차 PPT 71~72쪽. 파이널 프로젝트(→ `5undura/ActionRecognition-Final`)와 같은 관절 데이터를 쓰지만 **별도 과제**다.
 
@@ -10,7 +10,7 @@ AI & Machine Learning 2026-2, 11주차 PPT 71~72쪽. 파이널 프로젝트(→ 
 → 진행 상황·남은 일: `docs/progress.md` / 강의록 요구사항 정리: `docs/course_requirements.md` / 시행착오: `docs/devlog.md`
   (핵심: 9주차 의도는 '후처리 결과 = 정답(target) 데이터', 12주차엔 그 `_target.npy`가 파이널 분류기 입력)
 
-### 공식 과제 문구 (Assignment 02, 2026-11-20 확인)
+### 공식 과제 문구 (Assignment 3)
 - **Submission**: Python code (GitHub 권장) + **PPT report, 최대 4장** (템플릿 `report/template.pptx`의 2~5쪽)
 - Data Acquisition: **파이널 프로젝트용 영상**에서 3D 모션 추출
 - Problem Identification: 시각화하고 문제 찾기
@@ -18,7 +18,7 @@ AI & Machine Learning 2026-2, 11주차 PPT 71~72쪽. 파이널 프로젝트(→ 
 - Results & Analysis: 후처리 전·후 비교 (필수 = raw vs 제공 코드)
 - Bonus: 추가 후처리(예: smoothing) 구현 / Unity 등으로 시각화 개선
 → 내 파이프라인(postprocess.py)과 단계별 실험은 **보너스**, 본문 필수는 raw vs provided.
-**마감**: 과제 공지 후 2주 (정확한 날짜 확인 후 여기 적기)
+**마감**: 2026-11-30 오후 11:59
 
 ## 보고서 원칙 (교수님 강조, 2026-11-19)
 - 결과는 **특정 실험으로 before → after를 보여주며** 설명한다. 같은 입력 영상, 한 번에 한 단계만 바꿔 비교.
@@ -27,9 +27,9 @@ AI & Machine Learning 2026-2, 11주차 PPT 71~72쪽. 파이널 프로젝트(→ 
 
 ## 작업 규칙
 - `provided/`의 원본 파일은 수정하지 않는다. 고친 버전은 `scripts/`에 새 파일로 만든다.
-- 코드를 바꿀 때마다 무엇을 왜 바꿨는지 쉽게 설명한다 (구두시험 대비, 내가 설명할 수 있어야 함).
+- 코드를 바꿀 때마다 무엇을 왜 바꿨는지 적어 둔다 (직접 설명할 수 있어야 함).
 - 전·후 비교는 **같은 입력 파일**로, 수치(아래 평가 지표)와 그림을 `results/`에 자동 저장한다.
-- 단계마다 git 커밋. 저장소는 비공개(private).
+- 단계마다 git 커밋.
 - **시행착오는 `docs/devlog.md`에 계속 기록**한다 (시도 → 결과 숫자 → 원인 → 바꾼 것). 구두시험 대비.
 - 실행 환경: `../.venv` (AI_ML_UnityProject/.venv, Python 3.10, mediapipe 0.10.21)
 
