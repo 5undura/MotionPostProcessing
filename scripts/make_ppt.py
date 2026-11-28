@@ -130,6 +130,13 @@ def main(name, synth):
     sp, s8 = SR["A1 provided"], SR["A8 +flight"]
     n_jump = len(a8["jump_cm"])
     jit_up = (p1["jitter_ms2"] / a0["jitter_ms2"] - 1) * 100
+    # P6: 화면 속 다리 길이(엉덩이 중심~발목 중심, px). 평소 값(중앙값)과 점프마다 ±0.5초 안의 최솟값
+    img = z["image"][:, :, :2].astype(float)
+    leg2d = np.linalg.norm(img[:, [23, 24]].mean(1) - img[:, [27, 28]].mean(1), axis=1)
+    leg_med = float(np.nanmedian(leg2d))
+    h = int(0.5 * fps)
+    leg_min = [float(np.nanmin(leg2d[max(0, f["start"] - h):f["end"] + h])) for f in info["flights"]]
+    broke = [m for m in leg_min if m < 0.3 * leg_med]          # 평소의 30% 아래로 무너진 점프
     L, W = 0.5, 12.33                       # 본문 왼쪽 여백과 폭 (모든 쪽 공통)
 
     prs = Presentation(ROOT / "report" / "template.pptx")
@@ -157,7 +164,7 @@ def main(name, synth):
             ["P3", "뼈 길이가 계속 변함", "3D 깊이 추정 오차", f"뼈 길이 변동계수 평균 {a0['bone_cv_pct']:.1f}%"],
             ["P4", "몸이 기울어짐", "카메라가 위에서 내려다봄", f"서 있을 때 {a0['tilt_deg']:.1f}°"],
             ["P5", "디딘 발이 미끄러짐", "발 위치가 프레임마다 흔들림", f"닿은 발 수평 속도 {a0['slide_cms']:.0f} cm/s"],
-            ["P6", "회전할 때 다리를 놓침", "몸이 돌며 두 다리가 겹침", "화면 속 다리 185 → 30px (점프 4번 중 3번)"]]
+            ["P6", "회전할 때 다리를 놓침", "몸이 돌며 두 다리가 겹침", f"화면 속 다리 {leg_med:.0f} → {min(broke):.0f}~{max(broke):.0f}px (점프 {len(leg_min)}번 중 {len(broke)}번)"]]
     table(s2, L, 2.45 + 2.15 + GAP, W, rows, [0.6, 3.9, 3.7, 4.13], size=12, row_h=0.32, left_cols=4)
     notes(s2, [
         "2쪽 메모",
@@ -165,7 +172,7 @@ def main(name, synth):
         "world 좌표는 엉덩이가 항상 원점이라 뛰어도 엉덩이 높이가 안 변함 (P1)",
         "그래프 P2: 왼쪽 손목 원본에서 6Hz로 부드럽게 한 값을 뺀 것. 실제 팔 동작은 빠지고 떨림만 남음",
         f"그래프 P3: 왼쪽 정강이 길이. 표의 {a0['bone_cv_pct']:.1f}%는 팔다리 뼈 전체의 변동계수 평균",
-        "그래프 P6: 2D 화면의 엉덩이~발목 길이. 돌 때 185px이 30px까지 줄어듦. 입력이 틀린 것이라 후처리로 못 고침",
+        f"그래프 P6: 2D 화면의 엉덩이~발목 길이. 평소 {leg_med:.0f}px, 점프 때 최솟값 " + " / ".join(f"{m:.0f}" for m in leg_min) + "px. 입력이 틀린 것이라 후처리로 못 고침",
         "주황 띠 = 발이 땅에서 떨어진 구간. 문제는 점프하며 도는 순간에 커짐"])
 
     # ---------- 3쪽: 후처리 방법 (왼쪽 상자 = 제공 코드, 오른쪽 상자 = 내 방법, 절반씩)
