@@ -28,38 +28,38 @@ git reset --hard origin/main
 ### 1. Unity 프로젝트 열기
 Unity Hub에서 `AI_ML_UnityProject/AI_ML_Unity_Final/UnityProject`를 열고, Project 창에서 `Assets/Scenes/BlazePose` 씬을 연다.
 
-### 2. CSV 바꿔 끼우기
-11주차 강의 순서의 '2) Play 모드에서 모션 CSV 갱신'과 같은 곳이다.
-1. Hierarchy에서 캐릭터를 움직이는 오브젝트를 선택하고, Inspector에서 CSV 파일(또는 경로)을 받는 칸을 찾는다.
-2. 그 칸이 파일을 끌어 넣는 칸이면 `unity/tornado_clip_jump30_raw.csv`를 Unity의 Assets 폴더로 끌어다 놓고, 그 파일을 칸에 넣는다. 경로를 적는 칸이면 이 CSV의 전체 경로를 넣는다.
-3. 찾기 어려우면 Project 창 검색에 `csv`나 `target`을 쳐서 원래 쓰던 `_target.csv`가 어디 있는지 보고, 그 자리를 우리 파일로 바꾼다.
+### 2. CSV 불러오기 (실제로 한 방법)
+CSV는 Inspector의 파일 칸이 아니라 `World` 오브젝트의 **Blaze Data Extraction** 스크립트가 폴더째 읽는다 (`Assets/Scripts/MotionDataFile/BlazePoseDataFile.cs`). 이 메뉴는 **Play 모드에서만** 보인다.
+1. `unity/unity_play/`에 녹화할 CSV 3개를 둔다: `1_raw.csv`, `2_provided.csv`, `3_ours.csv` (= `tornado_clip_jump30_*.csv`, 4초 120프레임)
+2. Unity에서 Play → Hierarchy에서 `World` 선택
+3. Inspector의 `CSV Loader: Load CSV File Directory` → `unity/unity_play` 폴더 선택 (폴더 창에서 `Cmd + Shift + G`로 경로 입력)
+4. `Select CSV Data` 숫자 칸: 0 = raw, 1 = provided, 2 = ours. 옆의 `Selected File`로 확인
+5. 빨간 `reset & play animation` 버튼으로 재생
+- Play를 멈추면 불러온 목록이 사라지므로 3번부터 다시 한다.
+- 원본(raw)은 엉덩이가 항상 원점(y=0)이라 하체가 바닥에 묻히는 것이 정상이다 (발 높이 −0.93 ~ −0.23 m).
 
 ### 3. 녹화 (세 번, 카메라는 그대로)
-1. Game 창의 카메라 위치를 정해 두고 세 번 모두 그대로 쓴다 (캐릭터 옆 45도 정도에서 바닥이 보이게).
-2. 녹화 방법은 둘 중 하나:
-   - 맥 화면 녹화: `Cmd + Shift + 5` → '선택 부분 기록'으로 Game 창만 잡고 Play
-   - Unity Recorder: `Window > General > Recorder > Recorder Window` (없으면 Package Manager에서 Unity Recorder 설치) → Movie, MP4
-3. raw → provided → ours 순서로 CSV만 바꿔 가며 같은 길이(4초)로 녹화한다.
-4. 파일 이름을 `raw.mp4`, `provided.mp4`, `ours.mp4`로 바꿔 `~/MotionPostProcessing/unity/recordings/`에 넣는다.
+- 맥 화면 녹화(`Cmd + Shift + 5`)로 숫자 칸만 0 → 1 → 2로 바꿔 가며 세 번 녹화했다.
+- 녹화 원본: `unity/recordings/1_raw.mov`, `2_provided.mov`, `3_ours.mov` (화면 전체, 2880×1800)
 
 ### 4. 나란히 붙이기
+녹화마다 버튼을 누른 시점이 달라서, **앞차기로 다리가 처음 펴지는 프레임**을 기준으로 맞춘 뒤 3.9초씩 잘랐다 (raw 0.68초, provided 0.40초, ours 0.30초부터).
+캐릭터 전신이 보이는 **Scene 창 부분**만 잘라 썼다 (Game 창은 다리가 잘림).
 ```
-cd ~/MotionPostProcessing
-source .venv/bin/activate
+cd ~/MotionPostProcessing/unity/recordings
+ffmpeg -ss 0.68 -i 1_raw.mov      -t 3.9 -vf "crop=1000:660:380:300,fps=30" -an raw.mp4
+ffmpeg -ss 0.40 -i 2_provided.mov -t 3.9 -vf "crop=1000:660:380:300,fps=30" -an provided.mp4
+ffmpeg -ss 0.30 -i 3_ours.mov     -t 3.9 -vf "crop=1000:660:380:300,fps=30" -an ours.mp4
+cd ../..
 python scripts/unity_sidebyside.py unity/recordings/raw.mp4 unity/recordings/provided.mp4 unity/recordings/ours.mp4 --still 2.0
 ```
 - `results/tornado_clip/unity_compare.mp4`: 세 영상을 가로로 붙이고 위에 이름을 쓴 비교 영상
 - `results/tornado_clip/report/unity_frame.png`: 2초(점프 꼭대기 근처) 정지 화면. 점프가 다른 시각에 보이면 `--still` 값을 바꾼다
 
-### 5. 올리기
-```
-git add -f results/tornado_clip/unity_compare.mp4 results/tornado_clip/report/unity_frame.png
-git commit -m "Unity comparison video"
-git pull --rebase
-git push
-```
-push하면 PPT 4쪽에 정지 화면을 넣어 다시 만든다 (`scripts/make_ppt.py`가 `unity_frame.png`가 있으면 그래프 아래에 넣고 설명 줄을 바꾼다). 녹화 원본(`unity/recordings/`)은 올리지 않아도 된다.
+### 5. PPT 반영
+`python scripts/make_ppt.py tornado_clip synthetic_jump` → `unity_frame.png`가 있으면 4쪽 그래프 아래에 넣고 설명 줄을 바꾼다.
+(`data/processed/tornado_clip_info.json`이 필요하다: `clip_npz.py tornado_dJcLrZRc1Bc 115 150 --out tornado_clip` → `postprocess.py --only tornado_clip --ground-window 3`)
 
 ## 제출할 때
 - PPT 4쪽: Unity 정지 화면 + "Unity BlazePose 씬에서 원본 / 제공 코드 / 내 결과 CSV를 캐릭터로 재생" 문장
-- GitHub: `results/tornado_clip/unity_compare.mp4` (비교 영상), `unity/` (CSV와 이 안내)
+- GitHub: `results/tornado_clip/unity_compare.mp4` (비교 영상), `unity/` (CSV, 녹화 원본, 이 안내)
