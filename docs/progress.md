@@ -9,7 +9,7 @@
 | 전·후 비교 시각화 | ✅ | PPT 그림, `results/tornado_clip/compare.mp4`, `results/tornado_clip/report/` |
 | PPT 보고서 (최대 4장) | ✅ 이름·학번만 넣으면 됨 | `report/Assignment_3D_motiondata.pptx` |
 | GitHub 링크 | 🔄 작업 브랜치 → main 합치는 PR | |
-| (보너스) Unity 캐릭터 영상 | 준비 완료, 맥북에서 녹화 남음 | `unity/README.md` 순서대로. CSV 3종(원본/제공/내 결과)과 붙이기 스크립트 준비됨 |
+| (보너스) Unity 캐릭터 영상 | ✅ | `results/tornado_clip/unity_compare.mp4`, 정지 화면 `report/unity_frame.png`, PPT 4쪽 |
 
 ## 지금까지 한 것 (요약)
 1. 제공 코드 분석 → 문제 P1~P9 정리 (`docs/project_notes.md`)
@@ -26,7 +26,7 @@
 ## 남은 것 / 앞으로
 - [ ] PPT 표지 이름·학번 → 제출
 - [ ] main에 합치기 (PR) → 제출 링크는 main 기준
-- [ ] (보너스) Unity: 제공 코드 결과와 내 결과를 캐릭터로 나란히 녹화
+- [x] (보너스) Unity: 제공 코드 결과와 내 결과를 캐릭터로 나란히 녹화 (2026-11-28, Scene 뷰 녹화 → 앞차기 시점으로 맞춰 3.9초씩 자름)
 - [ ] (선택) 가짜 데이터 시드 3개 평균±편차 (13주차 우수 보고서 기준)
 - [ ] (선택) 회오리 발차기 외에 앞차기·돌려차기 영상에도 적용 → 파이널 프로젝트 입력으로 연결
 
