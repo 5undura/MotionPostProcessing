@@ -1,7 +1,7 @@
 """
 교수님 PPT 템플릿(report/template.pptx)의 2~5쪽을 결과로 채워 report/Assignment_3D_motiondata.pptx 로 저장한다.
 숫자는 모두 results/<이름>/ablation.json 에서 읽는다.
-보충 설명은 발표자 노트에 짧게 넣는다. 도형은 쓰지 않고 여백과 줄 맞춤으로 배치한다.
+보충 설명은 발표자 노트에 짧게 넣는다. 도형은 3쪽 좌우 상자만 쓰고 나머지는 여백과 줄 맞춤으로 배치한다.
 (순서: postprocess.py → evaluate.py → ablation.py → report_figs.py → make_ppt.py)
 사용: python make_ppt.py tornado_clip synthetic_jump
   첫 번째 = 실제 영상(본문), 두 번째 = 정답이 있는 가짜 데이터(검증용)
@@ -82,6 +82,17 @@ def table(slide, x, y, w, rows, col_w, size=11, row_h=0.32, left_cols=2, bold_ce
     return t
 
 
+def panel(slide, x, y, w, h):
+    """연한 바탕의 큰 상자 (3쪽 좌우 구분용, 테두리 없음)"""
+    from pptx.enum.shapes import MSO_SHAPE
+    sh = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
+    sh.fill.solid()
+    sh.fill.fore_color.rgb = TINT
+    sh.line.fill.background()
+    sh.shadow.inherit = False
+    return sh
+
+
 def picture(slide, path, x, y, w=None, h=None):
     return slide.shapes.add_picture(str(path), Inches(x), Inches(y),
                                     Inches(w) if w else None, Inches(h) if h else None)
@@ -157,37 +168,44 @@ def main(name, synth):
         "그래프 P6: 2D 화면의 엉덩이~발목 길이. 돌 때 185px이 30px까지 줄어듦. 입력이 틀린 것이라 후처리로 못 고침",
         "주황 띠 = 발이 땅에서 떨어진 구간. 문제는 점프하며 도는 순간에 커짐"])
 
-    # ---------- 3쪽: 후처리 방법 (왼쪽 = 제공 코드, 오른쪽 = 내 방법. 도형 없이 글자와 여백으로만 구분)
-    lw, rx = 4.9, 5.9
-    text(s3, L, TOP, lw, 0.4, [[("필수: 제공된 후처리 방법", {"bold": True, "color": BLUE, "size": 17})]])
-    text(s3, L, TOP + 0.42, lw, 0.3, ["p1_2_post_processing.py (수정 없이 그대로 불러와 실행)"], size=11, color=MUTED)
-    text(s3, L, TOP + 0.95, lw, 1.0, [
+    # ---------- 3쪽: 후처리 방법 (왼쪽 상자 = 제공 코드, 오른쪽 상자 = 내 방법, 절반씩)
+    BG, BH = 0.2, 5.15                       # 두 상자 사이 간격, 상자 높이
+    bw = (W - BG) / 2
+    lx, rx = L, L + bw + BG
+    for x in (lx, rx):
+        panel(s3, x, TOP, bw, BH)
+    P = 0.3                                  # 상자 안쪽 여백
+    iw = bw - 2 * P
+    text(s3, lx + P, TOP + 0.2, iw, 0.4, [[("필수: 제공된 후처리 방법", {"bold": True, "color": BLUE, "size": 17})]])
+    text(s3, lx + P, TOP + 0.62, iw, 0.3, ["p1_2_post_processing.py (수정 없이 그대로 불러와 실행)"], size=11, color=MUTED)
+    text(s3, lx + P, TOP + 1.1, iw, 1.0, [
         "foot_y = min(y[31], y[32])  # 발끝", "y = y - foot_y  # 매 프레임", "y = max(y, 0)   # 0 아래 자르기"],
         size=12, font="Courier New")
-    text(s3, L, TOP + 2.1, lw, 3.0, [
+    text(s3, lx + P, TOP + 2.3, iw, 2.7, [
         [("+ ", {"bold": True, "color": GREEN}), ("바닥이 생김: 발이 y = 0 위에 섬", {})],
         [("+ ", {"bold": True, "color": GREEN}), ("발이 땅에 닿아 있을 땐 정확", {})],
         [("− ", {"bold": True, "color": RED}), ("공중에서도 몸을 바닥으로 끌어내려 점프가 사라짐 (P1)", {})],
         [("− ", {"bold": True, "color": RED}), ("발끝만 기준이라 뒤꿈치가 0 아래로 내려가면 잘려서 발 모양이 찌그러짐", {})],
         [("− ", {"bold": True, "color": RED}), ("떨림·뼈 길이·기울기·발 미끄러짐은 그대로 (P2–P5)", {})]],
         size=13, space=12)
-    text(s3, rx, TOP, L + W - rx, 0.4, [[("보너스: 직접 만든 후처리  ", {"bold": True, "color": BLUE, "size": 17}),
-                                         ("scripts/postprocess.py", {"color": MUTED, "size": 11})]])
-    steps = [("빈 프레임 보간", "건너뛰지 않고 앞뒤 프레임으로 선형 보간 (이 영상은 빈 프레임 없음)", "–"),
+    text(s3, rx + P, TOP + 0.2, iw, 0.4, [[("보너스: 직접 만든 후처리  ", {"bold": True, "color": BLUE, "size": 17}),
+                                           ("scripts/postprocess.py", {"color": MUTED, "size": 11})]])
+    steps = [("빈 프레임 보간", "건너뛰지 않고 앞뒤 프레임으로 선형 보간 (이 영상은 빈 프레임 없음)", ""),
              ("튀는 값 제거", "앞뒤 7프레임 중앙값에서 너무 먼 값은 중앙값으로 (Hampel)", "P2"),
              ("떨림 제거", "Butterworth 6Hz 필터를 앞→뒤, 뒤→앞 (시간 지연 없음)", "P2"),
              ("뼈 길이 고정", "뼈마다 영상 전체 중앙값 길이로, 방향은 유지", "P3"),
              ("기울기 보정", "서 있을 때 '발 → 엉덩이'가 정확히 위(+y)가 되게 회전", "P4"),
              ("디딘 발 고정", "닿아서 멈춘 발은 제자리에 고정, 무릎은 IK로 다시 계산", "P5"),
-             ("발 접촉 기반 높이", "발이 멈췄거나 바닥선 근처면 '닿음': 최저 발 = 0 / 공중: 화면에서 잰 높이", "P1")]
-    pitch = 0.66
+             ("발 접촉 기반 높이", "닿은 프레임은 최저 발 = 0, 공중은 화면에서 잰 높이", "P1")]
+    pitch = 0.63
     for i, (title, desc, fix) in enumerate(steps):
-        y = TOP + 0.6 + i * pitch
-        text(s3, rx, y, 0.35, 0.4, [[(str(i + 1), {"bold": True, "color": BLUE, "size": 17})]])
-        text(s3, rx + 0.4, y, 5.9, 0.55, [[(title, {"bold": True, "size": 13})], desc], size=11, space=1)
-        text(s3, L + W - 0.5, y + 0.02, 0.5, 0.3, [[(fix, {"bold": True, "color": RED if fix != "–" else MUTED})]],
-             size=13, align=PP_ALIGN.RIGHT)
-    text(s3, L, 6.75, W, 0.5, [
+        y = TOP + 0.75 + i * pitch
+        text(s3, rx + P, y, 0.35, 0.4, [[(str(i + 1), {"bold": True, "color": BLUE, "size": 16})]])
+        head = [(title, {"bold": True, "size": 13})]
+        if fix:
+            head.append((f"   {fix}", {"bold": True, "color": RED, "size": 12}))
+        text(s3, rx + P + 0.38, y, iw - 0.38, 0.55, [head, desc], size=11, space=1)
+    text(s3, L, TOP + BH + 0.12, W, 0.5, [
         "근거: 보간, Butterworth 6Hz, 뼈 길이 고정은 FreeMoCap과 Pose2Sim, 튀는 값 제거는 Pose2Sim, 발 접촉은 WHAM과 PhysCap 방식을 따름",
         "모든 단계는 --no-outlier, --no-footlock 등으로 끌 수 있어서 한 단계씩 켜며 비교함 (5쪽)"], size=11, color=MUTED)
     notes(s3, [
