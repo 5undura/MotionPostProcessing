@@ -114,15 +114,16 @@ def main(name):
         fig.savefig(out / "fig_provided.png", dpi=200, transparent=True, **({"bbox_inches": "tight"} if with_pose else {})); plt.close(fig)
 
         # ---------------- 5쪽: 제공 코드 vs 내 결과 (엉덩이 높이, 정답이 있으면 같이)
-        fig, a0 = plt.subplots(figsize=(4.2, 1.5), layout="constrained")
+        fig, a0 = plt.subplots(figsize=(3.1, 2.2), layout="constrained")
         shade_T(a0)
         if truth is not None:
             a0.plot(T, hip(truth), color=GREEN, lw=4, alpha=.45, label="truth")
         a0.plot(T, hip(prof_t), color=RED, lw=1.0, label="provided")
         a0.plot(T, hip(ours), color=BLUE, lw=1.4, label="mine")
-        a0.set_xlabel(xlab, labelpad=1); a0.set_ylabel("hip height [m]")
+        a0.set_xlabel(xlab, labelpad=1)
+        a0.set_title(("Real video" if truth is None else "Synthetic, truth known") + ": hip height [m]", loc="left", fontsize=10.5)
         a0.set_ylim(0, max(hip(ours).max(), hip(prof_t).max()) * 1.3)
-        a0.legend(frameon=False, loc="upper left", ncol=3, borderaxespad=0.1, columnspacing=1.0, handlelength=1.2)
+        a0.legend(frameon=False, loc="lower left", ncol=3, borderaxespad=0.1, columnspacing=0.8, handlelength=1.0, handletextpad=0.4)
         fig.savefig(out / "fig_hip_ours.png", dpi=200, transparent=True); plt.close(fig)
     print(f"→ {out}")
 
