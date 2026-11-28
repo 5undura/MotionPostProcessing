@@ -3,7 +3,7 @@
 MediaPipe BlazePose로 영상에서 뽑은 3D 관절 좌표를 후처리로 다듬는 과제다.
 제공 코드(`p1_2_post_processing.py`)는 프레임마다 발끝을 바닥(y=0)에 맞추는데, 이 방식은 점프할 때도 발을 바닥에 붙이고 떨림은 그대로 둔다. 이 저장소는 그 파일을 고친 후처리(`scripts/postprocess.py`)와, 제공 코드와 내 결과를 같은 입력으로 비교한 실험을 담고 있다.
 
-- 보고서: [report/Assignment_3D_motiondata.pptx](report/Assignment_3D_motiondata.pptx)
+- 보고서: [report/Assignment_3D_motiondata.pptx](report/Assignment_3D_motiondata.pptx) (PDF: [report/Assignment_3D_motiondata.pdf](report/Assignment_3D_motiondata.pdf))
 - 입력 데이터: 유튜브 회오리 발차기 영상([dJcLrZRc1Bc](https://www.youtube.com/watch?v=dJcLrZRc1Bc))에서 뽑은 관절 좌표 `data/raw_keypoints/tornado_dJcLrZRc1Bc.npz`. 원본 영상은 올리지 않았고, 이 파일만 있으면 아래 결과가 모두 다시 만들어진다.
 - 과제 분석은 [docs/project_notes.md](docs/project_notes.md), 시행착오는 [docs/devlog.md](docs/devlog.md)에 적었다.
 - 관련 저장소: 파이널 프로젝트 [ActionRecognition-Final](https://github.com/5undura/ActionRecognition-Final)
